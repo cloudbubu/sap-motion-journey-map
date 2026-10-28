@@ -1,0 +1,2375 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>SAP Motion: Joule Work × BDC — User Journey Map</title>
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Inter', sans-serif;
+  background: #eef1f6;
+  color: #1a202c;
+  font-size: 14px;
+  line-height: 1.5;
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  overflow: hidden;
+}
+
+:root {
+  /* Stage type palette */
+  --setup-bg: #f8fafc;   --setup-border: #cbd5e1; --setup-label: #94a3b8;
+  --focus-bg: #eff6ff;   --focus-border: #93c5fd; --focus-label: #1d4ed8;
+  --core-bg:  #fdf4ff;   --core-border:  #d8b4fe; --core-label:  #7e22ce;
+  --ref-bg:   #f0fdf4;   --ref-border:   #86efac; --ref-label:   #166534;
+
+  /* Severity */
+  --sev-high:   #dc2626; --sev-high-bg:   #fee2e2;
+  --sev-medium: #d97706; --sev-medium-bg: #fef3c7;
+  --sev-low:    #16a34a; --sev-low-bg:    #dcfce7;
+
+  /* Row accents */
+  --row-actions-ac: #d97706;
+  --row-tp-ac:      #2563eb;
+  --row-pain-ac:    #e11d48;
+  --row-opp-ac:     #7c3aed;
+  --row-emotion-ac: #0891b2;
+
+  /* Emotion */
+  --emo-1: #ef4444; --emo-2: #f97316;
+  --emo-3: #eab308; --emo-4: #22c55e; --emo-5: #10b981;
+
+  --border: #e2e8f0;
+  --surface: #fff;
+  --text: #1a202c;
+  --muted: #64748b;
+  --radius: 8px;
+  --shadow-sm: 0 1px 2px rgba(0,0,0,.07);
+  --shadow: 0 2px 6px rgba(0,0,0,.1);
+}
+
+/* ───── HEADER ───── */
+.map-header {
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  padding: 14px 22px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+  flex-shrink: 0;
+  z-index: 200;
+  box-shadow: var(--shadow-sm);
+}
+.map-title { font-size: 15px; font-weight: 700; color: var(--text); flex: 1; min-width: 180px; }
+.map-title small { font-weight: 400; color: var(--muted); font-size: 13px; margin-left: 8px; }
+
+.persona-chip {
+  padding: 3px 10px;
+  background: #fdf4ff; border: 1px solid #e9d5ff;
+  border-radius: 20px; font-size: 12px; color: #7e22ce;
+  white-space: nowrap;
+}
+.persona-chip.unconfirmed { background: #fffbeb; border-color: #fde68a; color: #92400e; }
+
+/* Control groups */
+.ctrl-group { display: flex; align-items: center; gap: 4px; }
+.ctrl-sep { width: 1px; height: 20px; background: var(--border); margin: 0 4px; }
+
+.view-btn, .toggle-btn {
+  padding: 4px 11px;
+  border-radius: 20px;
+  border: 1px solid var(--border);
+  background: #f8fafc;
+  color: var(--muted);
+  font-size: 13px;
+  cursor: pointer;
+  transition: all .12s;
+  white-space: nowrap;
+}
+.view-btn:hover { border-color: #94a3b8; color: var(--text); background: #fff; }
+.view-btn.active { background: #1d4ed8; color: #fff; border-color: #1d4ed8; }
+.toggle-btn.active { background: #f0fdf4; border-color: #86efac; color: #166534; }
+
+/* ── EDIT MODE ── */
+.edit-btn { padding: 4px 11px; border-radius: 20px; border: 1px solid var(--border); background: #f8fafc; color: var(--muted); font-size: 13px; cursor: pointer; transition: all .12s; white-space: nowrap; }
+.edit-btn:hover { border-color: #f59e0b; color: #92400e; background: #fffbeb; }
+.edit-btn.active { background: #f59e0b; color: #fff; border-color: #f59e0b; }
+
+.edit-bar {
+  position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%);
+  background: #1a202c; color: #fff;
+  border-radius: 12px; padding: 10px 18px;
+  display: flex; align-items: center; gap: 12px;
+  font-size: 13px; z-index: 9999;
+  box-shadow: 0 4px 20px rgba(0,0,0,.35);
+  pointer-events: auto;
+  transition: opacity .15s;
+}
+.edit-bar.hidden { opacity: 0; pointer-events: none; }
+.edit-bar-label { color: #fbbf24; font-weight: 600; }
+.edit-bar-hint { color: #94a3b8; }
+.edit-bar-copy { padding: 5px 14px; border-radius: 8px; border: none; background: #f59e0b; color: #1a202c; font-size: 13px; font-weight: 700; cursor: pointer; transition: background .1s; }
+.edit-bar-copy:hover { background: #fbbf24; }
+.edit-bar-exit { padding: 5px 10px; border-radius: 8px; border: 1px solid #4b5563; background: transparent; color: #e2e8f0; font-size: 13px; cursor: pointer; }
+.edit-bar-exit:hover { background: #374151; }
+
+body.edit-mode [data-editable] {
+  outline: 1.5px dashed #f59e0b;
+  border-radius: 3px;
+  cursor: text;
+  min-width: 20px;
+  min-height: 1em;
+  background: rgba(251,191,36,.06);
+}
+body.edit-mode [data-editable]:hover { outline-color: #d97706; background: rgba(251,191,36,.14); }
+body.edit-mode [data-editable]:focus { outline: 2px solid #d97706; background: rgba(251,191,36,.18); }
+
+/* ───── ROLES STRIP ───── */
+.roles-strip {
+  background: var(--surface);
+  border-bottom: 2px solid var(--border);
+  padding: 10px 22px;
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.roles-strip-label {
+  font-size: 11px; font-weight: 700; color: #94a3b8;
+  text-transform: uppercase; letter-spacing: .06em;
+  padding-top: 8px; white-space: nowrap; flex-shrink: 0;
+}
+.role-card {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
+  padding: 7px 11px; border-radius: var(--radius);
+  border: 1px solid transparent; min-width: 155px;
+  position: relative;
+}
+/* per-role card colors — match role-chip palette in actions */
+.role-card.rc-c  { background: #dbeafe; border-color: #93c5fd; }
+.role-card.rc-m  { background: #fef3c7; border-color: #fde68a; }
+.role-card.rc-e  { background: #dcfce7; border-color: #86efac; }
+.role-card.rc-oa { background: #ccfbf1; border-color: #5eead4; }
+.role-card.rc-i  { background: #f1f5f9; border-color: #cbd5e1; opacity: .8; }
+.role-card-head { display: flex; align-items: center; gap: 6px; }
+.role-card-name { font-size: 13px; font-weight: 700; }
+.role-card.rc-c  .role-card-name { color: #1e40af; }
+.role-card.rc-m  .role-card-name { color: #92400e; }
+.role-card.rc-e  .role-card-name { color: #166534; }
+.role-card.rc-oa .role-card-name { color: #0f766e; }
+.role-card.rc-i  .role-card-name { color: #475569; }
+.role-card-tag {
+  font-size: 10px; font-weight: 600; padding: 1px 5px;
+  border-radius: 3px; text-transform: uppercase; letter-spacing: .03em;
+}
+.role-card.rc-c  .role-card-tag { background: #bfdbfe; color: #1e40af; }
+.role-card.rc-m  .role-card-tag { background: #fde68a; color: #92400e; }
+.role-card.rc-e  .role-card-tag { background: #bbf7d0; color: #166534; }
+.role-card.rc-oa .role-card-tag { background: #99f6e4; color: #0f766e; }
+.role-card.rc-i  .role-card-tag { background: #e2e8f0; color: #475569; }
+.role-card.rc-primary-persona {
+  border-width: 2px; font-weight: 800;
+  box-shadow: 0 0 0 3px rgba(20,184,166,.25), 0 0 10px rgba(20,184,166,.2);
+}
+.role-primary-tag {
+  font-size: 9px; font-weight: 700; text-transform: uppercase; letter-spacing: .04em;
+  color: #0f766e; background: #99f6e4; border-radius: 3px; padding: 1px 5px;
+  margin-left: 5px; vertical-align: middle;
+}
+.role-card-desc {
+  position: absolute; top: calc(100% + 4px); left: 0;
+  font-size: 12px; color: #374151; line-height: 1.45;
+  background: #fff; border: 1px solid #e2e8f0;
+  border-radius: 6px; padding: 6px 10px;
+  white-space: nowrap; z-index: 50;
+  box-shadow: 0 2px 8px rgba(0,0,0,.08);
+  opacity: 0; pointer-events: none;
+  transition: opacity .15s ease;
+}
+.role-card:hover .role-card-desc {
+  opacity: 1;
+}
+
+
+/* ───── JOURNEY LAYOUT ───── */
+.journey-wrap { flex: 1; min-width: 0; overflow: auto; padding: 20px 22px 40px; }
+body { transition: none; }
+.page-body { flex: 1; display: flex; overflow: hidden; position: relative; }
+.journey-matrix { display: flex; gap: 0; width: 100%; }
+
+/* Row-label sidebar */
+.row-labels-col {
+  display: flex; flex-direction: column; gap: 0;
+  min-width: 120px; max-width: 120px;
+  z-index: 50;
+  background: #eef1f6;
+  border-right: 2px solid var(--border);
+}
+.row-label-spacer {
+  min-height: 72px;
+  background: #eef1f6;
+  border-bottom: 1px solid var(--border);
+  display: flex; flex-direction: column; align-items: flex-end; justify-content: space-between;
+  padding: 10px 10px;
+  font-size: 14px; font-weight: 700; color: var(--row-tp-ac);
+  text-transform: uppercase; letter-spacing: .06em;
+  text-align: right;
+}
+.setup-toggle-inline {
+  font-size: 11px; font-weight: 500; letter-spacing: .02em; text-transform: none;
+  padding: 3px 8px; border-radius: 20px; border: 1px solid var(--border);
+  background: #f8fafc; color: var(--muted); cursor: pointer; white-space: nowrap;
+  display: inline-flex; align-items: center; gap: 4px;
+}
+.setup-toggle-inline.active { background: #f0fdf4; border-color: #86efac; color: #166534; }
+.row-label-cell {
+  padding: 10px 10px;
+  border-bottom: 1px solid var(--border);
+  background: #eef1f6;
+  display: flex; align-items: flex-start; justify-content: flex-end;
+  text-align: right;
+  font-size: 14px; font-weight: 700; color: var(--muted);
+  text-transform: uppercase; letter-spacing: .06em;
+}
+.row-label-cell.row-tp    { color: var(--row-tp-ac); }
+.row-label-cell.row-pain  { color: var(--row-pain-ac); flex-direction: column; align-items: flex-end; justify-content: flex-start; gap: 7px; }
+.row-label-cell.row-opp   { color: var(--row-opp-ac); font-size: 11px; }
+.row-label-cell.row-act   { color: var(--row-actions-ac); flex-direction: column; align-items: flex-end; justify-content: flex-start; gap: 7px; }
+.row-label-cell.row-emotion { color: var(--row-emotion-ac); }
+.emotion-row { display: flex; align-items: center; justify-content: center; }
+.emotion-cell { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 10px 8px; text-align: center; }
+.emotion-cell .emo-icon { font-size: 22px; line-height: 1; }
+.emotion-cell .emo-note { font-size: 12px; color: #475569; line-height: 1.45; }
+.act-role-filters { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; }
+.act-role-cb {
+  display: flex; align-items: center; gap: 4px;
+  font-size: 12px; font-weight: 600; cursor: pointer;
+  color: var(--muted); text-transform: none; letter-spacing: 0;
+  user-select: none;
+}
+.act-role-cb input[type=checkbox] {
+  width: 10px; height: 10px; cursor: pointer;
+  accent-color: var(--row-actions-ac); flex-shrink: 0; margin: 0;
+}
+.act-role-cb.role-c  { color: #1e40af; }
+.act-role-cb.role-m  { color: #92400e; }
+.act-role-cb.role-e  { color: #166534; }
+.act-role-cb.role-i  { color: #475569; }
+.act-role-cb.role-oa { color: #0f766e; }
+
+.src-type-filters { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; }
+.src-type-cb {
+  display: flex; align-items: center; gap: 4px;
+  font-size: 12px; font-weight: 600; cursor: pointer;
+  color: var(--muted); text-transform: none; letter-spacing: 0;
+  user-select: none;
+}
+.src-type-cb input[type=checkbox] {
+  width: 10px; height: 10px; cursor: pointer;
+  accent-color: var(--row-pain-ac); flex-shrink: 0; margin: 0;
+}
+.src-type-cb.src-as-is             { color: #64748b; }
+.src-type-cb.src-customer-influence { color: #64748b; }
+.src-type-cb.src-service-now        { color: #64748b; }
+.src-type-cb.src-wcr                { color: #64748b; }
+.src-type-cb.src-px-comments        { color: #64748b; }
+.src-count { font-weight: 400; }
+
+/* Stage column */
+.stage-col {
+  display: flex; flex-direction: column; gap: 0;
+  flex: 1; min-width: 270px;
+  border-right: 1px solid var(--border);
+  background: #fff;
+}
+.stage-col:last-child { border-right: none; }
+.stage-col.type-setup  { background: #ffffff; }
+.stage-col.type-setup.hidden-setup { display: none; }
+
+/* Stage header */
+.stage-header {
+  padding: 12px 14px 10px;
+  border-bottom: 3px solid transparent;
+  min-height: 72px;
+  position: relative;
+}
+.stage-col.type-setup  .stage-header { background: var(--setup-bg); border-bottom-color: var(--setup-border); }
+.stage-col.type-focus  .stage-header { background: var(--focus-bg); border-bottom-color: var(--focus-border); }
+.stage-col.type-core   .stage-header { background: var(--core-bg);  border-bottom-color: var(--core-border); }
+.stage-col.type-ref    .stage-header { background: var(--ref-bg);   border-bottom-color: var(--ref-border); }
+.stage-col.type-prereq .stage-header { background: var(--ref-bg);   border-bottom-color: var(--ref-border); }
+
+.stage-id { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; margin-bottom: 3px; }
+.stage-col.type-setup .stage-id { color: var(--setup-label); }
+.stage-col.type-focus .stage-id { color: var(--focus-label); }
+.stage-col.type-core  .stage-id { color: var(--core-label); }
+.stage-col.type-ref    .stage-id { color: var(--ref-label); }
+.stage-col.type-prereq .stage-id { color: var(--ref-label); }
+
+.stage-name { font-size: 15px; font-weight: 700; color: var(--text); }
+.stage-col.type-setup .stage-name { color: var(--text); }
+
+.stage-badges { display: flex; gap: 5px; margin-top: 5px; flex-wrap: wrap; }
+.stage-badge {
+  font-size: 10px; font-weight: 600; padding: 2px 6px;
+  border-radius: 4px; text-transform: uppercase; letter-spacing: .03em;
+}
+.badge-setup  { background: #f1f5f9; color: #64748b; }
+.badge-ref    { background: #dcfce7; color: #166534; }
+.badge-prereq { background: #dcfce7; color: #166534; }
+.badge-key    { background: #fef3c7; color: #92400e; border: 1px solid #fde68a; }
+
+/* Role chips in stage header */
+.role-chips { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 6px; }
+.role-chip {
+  font-size: 10px; font-weight: 700; padding: 2px 7px;
+  border-radius: 10px; text-transform: uppercase; letter-spacing: .03em;
+}
+.role-chip.rc-c  { background: #dbeafe; color: #1e40af; border: 1px solid #93c5fd; }
+.role-chip.rc-m  { background: #fef3c7; color: #92400e; border: 1px solid #fde68a; }
+.role-chip.rc-e  { background: #dcfce7; color: #166534; border: 1px solid #86efac; }
+.role-chip.rc-i  { background: #f1f5f9; color: #475569; border: 1px solid #cbd5e1; }
+.role-chip.rc-oa { background: #ccfbf1; color: #0f766e; border: 1px solid #5eead4; }
+
+/* Emotion chip */
+.emotion-chip {
+  display: inline-flex; align-items: center; gap: 5px;
+  margin-top: 7px; padding: 3px 8px; border-radius: 20px;
+  font-size: 11px; font-weight: 600; cursor: default;
+  border: 1px solid transparent;
+}
+.emotion-chip .emo-icon { font-size: 14px; line-height: 1; }
+.emo-chip-1 { background: #fee2e2; color: #b91c1c; border-color: #fca5a5; }
+.emo-chip-2 { background: #ffedd5; color: #c2410c; border-color: #fdba74; }
+.emo-chip-3 { background: #fef9c3; color: #854d0e; border-color: #fde047; }
+.emo-chip-4 { background: #dcfce7; color: #166534; border-color: #86efac; }
+.emo-chip-5 { background: #d1fae5; color: #065f46; border-color: #6ee7b7; }
+
+/* Stage summary */
+.stage-summary {
+  padding: 8px 14px;
+  font-size: 12px; color: var(--muted); line-height: 1.55;
+  background: #fafbfc; border-bottom: 1px solid #f1f5f9;
+  flex: 1;
+}
+.stage-top { display: flex; flex-direction: column; }
+
+/* Row cells (common) */
+.row-cell {
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--border);
+  min-height: 72px;
+}
+.stage-col.type-setup .row-cell { opacity: 1; }
+
+/* ── Actions row ── */
+.action-chips { display: flex; flex-direction: column; gap: 5px; }
+.action-chip {
+  display: flex; align-items: center; gap: 6px;
+  padding: 5px 8px;
+  background: #fffbeb; border: 1px solid #fde68a; border-radius: 6px;
+  font-size: 12px; color: #713f12;
+  cursor: pointer; transition: border-color .1s, background .1s;
+}
+.action-chip:hover { border-color: #f59e0b; background: #fef3c7; }
+.action-chip.no-hover { cursor: default; }
+.action-chip.no-hover:hover { border-color: #fde68a; background: #fffbeb; }
+.action-chip.dp-active { outline: 2px solid #d97706; outline-offset: 1px; }
+.action-chip .chip-cat {
+  font-size: 10px; font-weight: 700; text-transform: uppercase;
+  padding: 1px 5px; background: var(--row-actions-ac); color: #fff;
+  border-radius: 3px; flex-shrink: 0;
+}
+.action-chip .chip-role {
+  margin-left: auto; font-size: 10px;
+  padding: 1px 5px; border-radius: 3px; flex-shrink: 0; font-weight: 600;
+}
+.action-chip .chip-role.cr-c  { background: #dbeafe; border: 1px solid #93c5fd; color: #1e40af; }
+.action-chip .chip-role.cr-m  { background: #fef3c7; border: 1px solid #fde68a; color: #92400e; }
+.action-chip .chip-role.cr-e  { background: #dcfce7; border: 1px solid #86efac; color: #166534; }
+.action-chip .chip-role.cr-i  { background: #f1f5f9; border: 1px solid #cbd5e1; color: #475569; }
+.action-chip .chip-role.cr-oa { background: #ccfbf1; border: 1px solid #5eead4; color: #0f766e; }
+.chip-collab { font-size: 10px; color: #d97706; }
+
+/* grouped actions */
+.action-group {
+  background: #fffbeb; border: 1px solid #fde68a; border-radius: 6px;
+  overflow: hidden;
+}
+.action-group-header {
+  display: flex; align-items: center; gap: 6px;
+  padding: 5px 8px; background: #fef3c7;
+  border-bottom: 1px solid #fde68a;
+}
+.action-group-header .chip-cat {
+  font-size: 10px; font-weight: 700; text-transform: uppercase;
+  padding: 1px 5px; background: var(--row-actions-ac); color: #fff;
+  border-radius: 3px; flex-shrink: 0;
+}
+.action-group-header .group-count {
+  font-size: 11px; color: #92400e;
+}
+.action-branch-list { display: flex; flex-direction: column; }
+.action-branch-item {
+  display: flex; align-items: center; gap: 6px;
+  padding: 4px 8px 4px 20px;
+  font-size: 12px; color: #713f12;
+  cursor: default; transition: background .1s;
+  border-bottom: 1px solid #fef9ee;
+  position: relative;
+  cursor: pointer; transition: background .1s;
+}
+.action-branch-item:hover { background: #fef3c7; }
+.action-branch-item.no-hover { cursor: default; }
+.action-branch-item.no-hover:hover { background: transparent; }
+.action-branch-item.dp-active { background: #fde68a; }
+.action-branch-item:last-child { border-bottom: none; }
+.action-branch-item::before {
+  content: '';
+  position: absolute; left: 8px; top: 0; bottom: 50%;
+  border-left: 1.5px solid #fbbf24;
+  border-bottom: 1.5px solid #fbbf24;
+  width: 6px;
+}
+.action-branch-item .chip-role {
+  margin-left: auto; font-size: 10px;
+  padding: 1px 5px; border-radius: 3px; flex-shrink: 0; font-weight: 600;
+}
+.action-branch-item .chip-role.cr-c  { background: #dbeafe; border: 1px solid #93c5fd; color: #1e40af; }
+.action-branch-item .chip-role.cr-m  { background: #fef3c7; border: 1px solid #fde68a; color: #92400e; }
+.action-branch-item .chip-role.cr-e  { background: #dcfce7; border: 1px solid #86efac; color: #166534; }
+.action-branch-item .chip-role.cr-i  { background: #f1f5f9; border: 1px solid #cbd5e1; color: #475569; }
+.action-branch-item .chip-role.cr-oa { background: #ccfbf1; border: 1px solid #5eead4; color: #0f766e; }
+.action-branch-item .chip-collab { font-size: 10px; color: #d97706; }
+
+/* ── Touchpoints row ── */
+.tp-row, .row-label-cell.row-tp { display: none; }
+.tp-cards { display: flex; flex-direction: column; gap: 7px; }
+.tp-card {
+  background: #eff6ff; border: 1px solid #bfdbfe;
+  border-radius: var(--radius); padding: 9px 11px;
+  min-width: 0; overflow: hidden;
+}
+.tp-card.view-hidden { display: none; }
+.tp-name { font-size: 13px; font-weight: 600; color: #1e40af; margin-bottom: 3px; }
+.tp-goal { font-size: 12px; color: #3730a3; line-height: 1.45; }
+.tp-id-tag { font-size: 10px; color: #93c5fd; margin-top: 4px; }
+.tp-apps { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 5px; }
+.tp-app-chip {
+  display: inline-flex; align-items: center; gap: 3px;
+  font-size: 10px; padding: 2px 6px;
+  background: #f0f9ff; border: 1px solid #bae6fd;
+  border-radius: 10px; color: #0369a1;
+  white-space: normal; word-break: break-word; min-width: 0;
+}
+.tp-app-chip .app-id { color: #0284c7; font-weight: 700; }
+
+/* ── Pain points row ── */
+.pain-cards { display: flex; flex-direction: column; gap: 7px; }
+.pain-card {
+  border-radius: var(--radius); padding: 9px 11px;
+  border-left: 3px solid transparent;
+  position: relative;
+}
+.pain-card.view-hidden { display: none; }
+.pain-card.sev-high,
+.pain-card.sev-medium,
+.pain-card.sev-low    { background: var(--sev-high-bg); border-left-color: var(--sev-high); }
+
+.pain-head { display: flex; align-items: flex-start; gap: 6px; margin-bottom: 5px; }
+.sev-tag {
+  font-size: 10px; font-weight: 700; text-transform: uppercase;
+  padding: 2px 5px; border-radius: 3px; flex-shrink: 0; margin-top: 1px;
+}
+.pain-card.sev-high .sev-tag   { background: var(--sev-high);   color: #fff; }
+.pain-card.sev-medium .sev-tag { background: var(--sev-medium); color: #fff; }
+.pain-card.sev-low .sev-tag    { background: var(--sev-low);    color: #fff; }
+
+.pain-title { font-size: 13px; font-weight: 600; flex: 1; line-height: 1.35; }
+.highlight-star { color: #f59e0b; font-size: 14px; line-height: 1; flex-shrink: 0; }
+.pain-desc { font-size: 12px; color: #475569; line-height: 1.5; }
+.pain-meta { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; margin-top: 5px; }
+.cat-tag {
+  font-size: 10px; padding: 1px 5px; background: rgba(0,0,0,.06);
+  border-radius: 3px; color: #64748b; line-height: 1;
+}
+.evidence-pill {
+  font-size: 10px; padding: 1px 6px; border-radius: 10px;
+  color: #94a3b8; background: rgba(0,0,0,.05);
+}
+.evidence-pill.no-ev { color: #fca5a5; background: #fff1f2; }
+.persona-badge {
+  font-size: 10px; font-weight: 700; text-transform: uppercase;
+  padding: 1px 5px; border-radius: 3px; letter-spacing: .04em; flex-shrink: 0; line-height: 1;
+}
+.persona-badge.pb-cc   { background: #dbeafe; color: #1e40af; }
+.persona-badge.pb-wbs  { background: #f3e8ff; color: #7e22ce; }
+.persona-badge.pb-both { background: #fef3c7; color: #92400e; }
+.persona-badge.pb-m    { background: #fef3c7; color: #92400e; }
+.persona-badge.pb-e    { background: #dcfce7; color: #166534; }
+.tp-source-tag { font-size: 10px; color: #93c5fd; font-style: italic; }
+.pain-group { border: 1px solid #fecdd3; border-radius: 6px; overflow: hidden; }
+.pain-group-header {
+  display: flex; align-items: center; gap: 6px;
+  padding: 4px 8px; background: #fff1f2; border-bottom: 1px solid #fecdd3;
+  cursor: pointer; user-select: none;
+}
+.pain-group-header:hover { background: #ffe4e6; }
+.pain-group-label {
+  font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: .03em;
+  color: var(--row-pain-ac); flex: 1;
+}
+.pain-group-count { font-size: 11px; color: #be123c; }
+.pain-group-chevron {
+  font-size: 10px; color: #be123c; transition: transform .2s ease; flex-shrink: 0;
+}
+.pain-group.collapsed .pain-group-chevron { transform: rotate(-90deg); }
+.pain-group.collapsed .pain-group-cards { display: none; }
+.pain-group.collapsed { border-bottom: none; }
+.pain-group-cards { display: flex; flex-direction: column; gap: 6px; padding: 6px; }
+.pain-group .pain-card { margin: 0; }
+
+/* ── Opportunities row ── */
+.opp-cards { display: flex; flex-direction: column; gap: 7px; }
+.opp-card {
+  background: #faf5ff; border: 1px solid #e9d5ff;
+  border-radius: var(--radius); padding: 9px 11px;
+}
+.opp-card.not-pitched { cursor: pointer; }
+.opp-card.view-hidden { display: none; }
+.opp-card.is-highlight { background: #f3e8ff; border-color: #a855f7; }
+.opp-agent-label {
+  font-size: 10px; font-weight: 700; text-transform: uppercase;
+  letter-spacing: .05em; color: #7c3aed; margin-bottom: 4px;
+}
+.opp-text { font-size: 13px; font-weight: 600; color: #5b21b6; margin-bottom: 5px; line-height: 1.4; }
+.opp-caps { list-style: none; display: flex; flex-direction: column; gap: 2px; }
+.opp-cap {
+  font-size: 12px; color: #6d28d9; padding-left: 12px; position: relative; line-height: 1.4;
+}
+.opp-cap::before { content: '→'; position: absolute; left: 0; color: #c084fc; }
+.opp-card.not-pitched { background: #faf5ff; border-color: #c084fc; border-style: solid; }
+.opp-card.not-pitched .opp-text { color: #5b21b6; }
+.opp-card.not-pitched .opp-agent-label { color: #7c3aed; }
+.opp-card.not-pitched .opp-cap { color: #6d28d9; }
+.opp-card.not-pitched .opp-cap::before { color: #c084fc; }
+.opp-card.not-pitched:hover { background: #f3e8ff; border-color: #a855f7; }
+.opp-card.in-the-room { background: #faf5ff; border-color: #c084fc; border-style: solid; cursor: pointer; }
+.opp-card.in-the-room .opp-text { color: #5b21b6; }
+.opp-card.in-the-room:hover { background: #f3e8ff; border-color: #a855f7; }
+.opp-not-pitched-badge {
+  display: inline-block; font-size: 10px; font-weight: 700; text-transform: uppercase;
+  letter-spacing: .05em; color: #7c3aed; border: 1px solid #a855f7;
+  border-radius: 3px; padding: 1px 5px; margin-bottom: 4px;
+}
+.opp-in-the-room-badge {
+  display: inline-block; font-size: 10px; font-weight: 700; text-transform: uppercase;
+  letter-spacing: .05em; color: #7c3aed; border: 1px solid #a855f7;
+  border-radius: 3px; padding: 1px 5px; margin-bottom: 4px;
+}
+
+/* ── Opportunity tag badges (ai-proposed / aha) ── */
+.opp-card-header { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 3px; }
+.opp-tag-badge {
+  display: inline-block; font-size: 10px; font-weight: 700; text-transform: uppercase;
+  letter-spacing: .06em; border-radius: 3px; padding: 1px 6px;
+}
+.opp-tag-ai-proposed { color: #6d28d9; background: #ede9fe; border: 1px solid #a78bfa; }
+.opp-tag-aha         { color: #92400e; background: #fffbeb; border: 1px solid #fbbf24; }
+
+/* ── Empty cell placeholder ── */
+.cell-placeholder { font-size: 11px; color: #cbd5e1; font-style: italic; text-align: center; padding: 12px 0; }
+
+/* ── Zone divider between setup and main flow ── */
+.zone-divider-col {
+  display: flex; flex-direction: column; align-items: center;
+  min-width: 28px; max-width: 28px;
+  position: relative;
+  background: transparent;
+}
+.zone-divider-line {
+  width: 2px; background: #cbd5e1;
+  flex: 1;
+  margin: 0 auto;
+  position: relative;
+}
+.zone-divider-label {
+  writing-mode: vertical-lr; transform: rotate(180deg);
+  font-size: 10px; font-weight: 700; color: #94a3b8; letter-spacing: .1em;
+  text-transform: uppercase; padding: 8px 0;
+  white-space: nowrap;
+}
+
+/* View-mode: show-nothing state */
+.row-cell.all-hidden::after {
+  content: '— Nothing to show in this view —';
+  font-size: 11px; color: #d1d5db; display: block; text-align: center; padding: 8px 0;
+}
+
+/* Scrollbar */
+::-webkit-scrollbar { width: 5px; height: 5px; }
+::-webkit-scrollbar-track { background: #eef1f6; }
+::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+
+/* Print */
+@media print { body { height: auto; overflow: visible; } .dp-panel-wrap { display: none; } }
+
+/* ───── CLICKABLE CARDS ───── */
+.tp-card, .pain-card {
+  cursor: pointer;
+  transition: box-shadow .12s;
+}
+.opp-card {
+  cursor: default;
+}
+.opp-card.has-linked-pain { cursor: pointer; }
+.opp-card.has-linked-pain:not(.not-pitched):hover { box-shadow: 0 0 0 2px #c4b5fd; }
+.stage-header { cursor: default; }
+.tp-card:hover    { box-shadow: 0 0 0 2px #93c5fd; }
+.pain-card:hover  { box-shadow: 0 0 0 2px #fca5a5; }
+
+.tp-card.dp-active    { outline: 2px solid #2563eb; outline-offset: 1px; }
+.pain-card.dp-active  { outline: 2px solid #dc2626; outline-offset: 1px; }
+.pain-card.spotlight  { outline: 3px solid #7c3aed; outline-offset: 2px; box-shadow: 0 0 0 6px rgba(124,58,237,.15); animation: spotlight-pulse .5s ease; }
+.pain-card.opp-dimmed, .pain-group-header.opp-dimmed { opacity: 0.25; transition: opacity .2s; }
+.opp-card.opp-active  { background: #ede9fe !important; border-color: #7c3aed !important; }
+@keyframes spotlight-pulse { 0% { box-shadow: 0 0 0 0 rgba(124,58,237,.4); } 100% { box-shadow: 0 0 0 8px rgba(124,58,237,.0); } }
+
+/* Pain desc: 2-line clamp in card */
+.pain-desc {
+  font-size: 12px; color: #475569; line-height: 1.5;
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+/* Opp caps hidden in card — shown in panel */
+.opp-caps { display: none; }
+
+/* ───── DETAIL PANEL ───── */
+.dp-panel-wrap {
+  width: 0;
+  flex-shrink: 0;
+  overflow: hidden;
+  transition: width .22s cubic-bezier(.4,0,.2,1);
+}
+.dp-panel-wrap.dp-open { width: 400px; }
+
+.detail-panel {
+  width: 400px;
+  height: 100%;
+  background: var(--surface);
+  border-left: 2px solid var(--border);
+  box-shadow: -4px 0 24px rgba(0,0,0,.1);
+  display: flex; flex-direction: column;
+  overflow: hidden;
+}
+
+.dp-header {
+  padding: 16px 18px 14px;
+  border-bottom: 1px solid var(--border);
+  display: flex; flex-direction: column; gap: 4px;
+  flex-shrink: 0; position: relative;
+}
+.dp-close {
+  position: absolute; top: 10px; right: 10px;
+  width: 26px; height: 26px; border-radius: 50%;
+  border: none; background: transparent; color: var(--muted);
+  cursor: pointer; display: flex; align-items: center; justify-content: center;
+  font-size: 16px; transition: background .1s;
+}
+.dp-close:hover { background: #f1f5f9; color: var(--text); }
+.dp-crumb  { font-size: 11px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; padding-right: 36px; }
+.dp-title  { font-size: 15px; font-weight: 700; color: var(--text); line-height: 1.45; padding-right: 28px; }
+.dp-subtitle { font-size: 13px; color: var(--muted); line-height: 1.5; margin-top: 2px; }
+
+
+.dp-body {
+  flex: 1; overflow-y: auto;
+  padding: 16px 18px 28px;
+  display: flex; flex-direction: column; gap: 16px;
+}
+.dp-section-title {
+  font-size: 11px; font-weight: 700; text-transform: uppercase;
+  letter-spacing: .06em; color: #94a3b8; margin-bottom: 8px;
+}
+.dp-full-desc {
+  font-size: 14px; color: #374151; line-height: 1.65;
+  background: #f8fafc; border-radius: 6px; padding: 10px 12px;
+}
+.dp-ev-empty { font-size: 13px; color: #cbd5e1; font-style: italic; }
+.dp-ev-list  { display: flex; flex-direction: column; gap: 8px; }
+.dp-ev-item  {
+  border: 1px solid var(--border); border-radius: 6px;
+  padding: 9px 12px; background: #fafbfc;
+}
+.dp-ev-type {
+  display: inline-block; font-size: 10px; font-weight: 700;
+  text-transform: uppercase; letter-spacing: .04em;
+  padding: 1px 6px; border-radius: 3px; margin-bottom: 5px;
+}
+.dp-ev-type.interview         { background: #ede9fe; color: #4f46e5; }
+.dp-ev-type.customer-interview { background: #cffafe; color: #0e7490; }
+.dp-ev-type.survey            { background: #d1fae5; color: #065f46; }
+.dp-ev-type.analytics         { background: #ffedd5; color: #9a3412; }
+.dp-ev-type.servicenow        { background: #fee2e2; color: #b91c1c; }
+.dp-ev-type.support           { background: #fee2e2; color: #b91c1c; }
+.dp-ev-type.roadmap           { background: #dbeafe; color: #1e40af; }
+.dp-ev-type.customer-voice    { background: #fef9c3; color: #854d0e; }
+.dp-ev-type.wcr               { background: #fef9c3; color: #854d0e; }
+.dp-ev-type.as-is             { background: #e2e8f0; color: #334155; }
+.dp-ev-type.observation       { background: #f0fdf4; color: #166534; }
+.dp-ev-type.default           { background: #f1f5f9; color: #475569; }
+.dp-ev-text   { font-size: 13px; color: var(--text); line-height: 1.55; }
+.dp-ev-source { font-size: 12px; color: var(--muted); margin-top: 4px; }
+.dp-ev-source a { color: #2563eb; text-decoration: none; }
+.dp-ev-source a:hover { text-decoration: underline; }
+
+.dp-caps { list-style: none; display: flex; flex-direction: column; gap: 6px; margin: 0; padding: 0; }
+.dp-cap {
+  font-size: 13px; color: #5b21b6; padding: 7px 10px 7px 28px;
+  position: relative; background: #faf5ff; border-radius: 5px; line-height: 1.45;
+}
+.dp-cap::before { content: '→'; position: absolute; left: 10px; color: #c084fc; }
+
+/* ── Team Notes (opp comment) ── */
+.dp-notes-section { border-top: 1px solid var(--border); padding-top: 14px; }
+
+/* ── Opp card comment icon ── */
+.opp-comment-icon {
+  position: absolute; top: 7px; right: 7px;
+  width: 20px; height: 20px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  background: transparent; border: none; cursor: pointer;
+  color: #cbd5e1; transition: color .12s, background .12s;
+  font-size: 14px; line-height: 1; padding: 0;
+}
+.opp-comment-icon:hover { color: #64748b; background: #f1f5f9; }
+.opp-comment-icon.has-note { color: #2563eb; }
+.opp-card { position: relative; }
+
+.dp-pain-list { display: flex; flex-direction: column; gap: 8px; }
+.dp-pain-item {
+  border-radius: 6px; padding: 9px 12px;
+  border-left: 3px solid transparent;
+}
+.dp-pain-item.sev-high,
+.dp-pain-item.sev-medium,
+.dp-pain-item.sev-low    { background: var(--sev-high-bg); border-left-color: var(--sev-high); }
+.dp-pain-title { font-size: 13px; font-weight: 600; color: var(--text); margin-bottom: 3px; line-height: 1.4; }
+.dp-pain-desc  { font-size: 12px; color: #475569; line-height: 1.5; }
+
+/* ── Touchpoint block inside action panel ── */
+.dp-tp-block {
+  padding-bottom: 16px; margin-bottom: 16px;
+  border-bottom: 1px solid var(--border);
+}
+.dp-tp-block:last-child { border-bottom: none; margin-bottom: 0; }
+.dp-tp-name { font-size: 14px; font-weight: 700; color: #1e40af; margin-bottom: 3px; }
+.dp-tp-goal { font-size: 12px; color: #3730a3; line-height: 1.5; margin-bottom: 10px; }
+.dp-opp-list { display: flex; flex-direction: column; gap: 5px; }
+.dp-opp-item {
+  font-size: 12px; color: #6d28d9; padding: 6px 10px;
+  background: #faf5ff; border-radius: 5px; border: 1px solid #e9d5ff; line-height: 1.45;
+}
+</style>
+</head>
+<body>
+
+<!-- ══ HEADER ══ -->
+<div class="map-header">
+  <div class="map-title">
+    SAP Motion: Joule Work × BDC <small>User Journey Map</small>
+  </div>
+  <button data-lang-switch="true" onclick="toggleLang()" style="padding:4px 14px;border-radius:20px;border:1px solid #cbd5e1;background:#f1f5f9;color:#475569;font-size:13px;cursor:pointer;margin-left:auto;font-weight:500;">中文 / English</button>
+
+
+
+
+</div>
+
+<!-- ══ EDIT BAR ══ -->
+<div class="edit-bar hidden" id="editBar">
+  <span class="edit-bar-label">Edit Mode</span>
+  <span class="edit-bar-hint">Click any highlighted field to edit inline</span>
+  <button class="edit-bar-copy" id="editBarCopy">Copy Changes</button>
+  <button class="edit-bar-exit" id="editBarExit">Exit</button>
+</div>
+
+<!-- ══ LEGEND ══ -->
+
+<!-- ══ ROLES STRIP ══ -->
+<div id="roles-strip-container"></div>
+
+<div class="page-body">
+<!-- ══ JOURNEY MATRIX ══ -->
+<div class="journey-wrap">
+  <div class="journey-matrix" id="journey-matrix">
+    <!-- Rendered by JS -->
+  </div>
+</div>
+
+<!-- ══ DETAIL PANEL ══ -->
+<div class="dp-panel-wrap" id="dpWrap">
+  <div class="detail-panel" id="detailPanel">
+    <div class="dp-header" id="dpHeader">
+      <button class="dp-close" id="dpClose" title="Close (Esc)">×</button>
+      <div class="dp-crumb" id="dpCrumb"></div>
+      <div class="dp-title" id="dpTitle"></div>
+      <div class="dp-subtitle" id="dpSubtitle"></div>
+    </div>
+    <div class="dp-body" id="dpBody"></div>
+  </div>
+</div>
+</div>
+
+<script>
+// ═══════════════════════════════════════════════
+//  DATA
+// ═══════════════════════════════════════════════
+const DATA = {
+  industries: [{
+    id: 'bdc',
+    name: 'Business Data Cloud',
+    stages: [
+      {
+        id: 'vid-1',
+        isSetup: true,
+        name: { en: 'Detect', cn: '数据信号侦测' },
+        type: 'setup',
+        emotion: null,
+        emotionNote: { en: 'High-volume KPI signals create cognitive overload before any story is formed — the pipeline gate is the first critical relief point.', cn: '大量 KPI 信号在故事生成之前就造成认知过载——管道门控是第一个关键的减压节点。' },
+        summary: { en: 'SAC My Metrics monitors KPI changes continuously. The Story Value Evaluator scores each signal for narrative significance — only high-score changes enter the pipeline.', cn: 'SAC My Metrics 持续监控 KPI 变化，故事价值判定器对每个信号进行重要性评分，只有高分变化才会进入叙事生成管道。' },
+        sources: [],
+        signals: [],
+        actions: [
+          { cat: 'monitor', text: { en: 'Monitor KPI changes across My Metrics', cn: '监控 My Metrics 中的 KPI 变化' }, role: 'i' },
+          { cat: 'trigger', text: { en: 'Score signal significance via Story Value Evaluator', cn: '通过故事价值判定器对信号重要性评分' }, role: 'c' },
+          { cat: 'alert',   text: { en: 'Gate pipeline — only high-score changes proceed', cn: '过滤管道入口 — 仅高分变化进入下一环节' }, role: 'c' },
+        ],
+        sentimentEvidence: [],
+        touchpoints: [
+          {
+            id: 'vid-1-tp1',
+            name: { en: 'SAC My Metrics', cn: 'SAC My Metrics' },
+            userGoal: { en: 'Ensure only meaningful data changes trigger the story pipeline', cn: '确保只有有意义的数据变化才触发故事生成流程' },
+            thoughts: [], opportunities: [
+        {
+          text: { en: 'Automatically score KPI changes for narrative significance — surface only signals that warrant a story', cn: '自动对 KPI 变化进行叙事重要性评分——仅浮现值得生成故事的信号' },
+          tag: 'ai-proposed',
+          highlight: true,
+          agentInfo: {
+            label: { en: 'Signal Significance Agent', cn: '信号重要性 Agent' },
+            aiPath: 'SAP-RPT-1',
+            capabilities: [
+              { en: 'Scores each KPI change against historical baseline and business context', cn: '将每个 KPI 变化与历史基线和业务上下文进行评分' },
+              { en: 'Gates the story pipeline — only signals exceeding significance threshold proceed to narrative generation', cn: '把控故事管道入口——仅超过重要性阈值的信号进入叙事生成' },
+              { en: 'Adapts scoring threshold per metric type (financial, operational, strategic)', cn: '根据指标类型（财务、运营、战略）自适应调整评分阈值' }
+            ]
+          }
+        }
+              ], painPoints: [
+        {
+          severity: 'high',
+          cat: 'alerting',
+          aiCat: ['data-driven', 'pattern-recognition'],
+          title: { en: 'KPI Signal Overload — Dashboard Fatigue', cn: 'KPI 信号过载与仪表板疲劳' },
+          description: { en: 'Analytics tools expose users to 30–50+ KPIs simultaneously. 50% of business leaders feel overwhelmed by data volume; cognitive paralysis sets in and only 5–7 metrics actually drive decisions. Without a significance gate, every data change competes for attention equally.', cn: '分析工具同时向用户展示 30–50 个以上 KPI。50% 的业务领导者表示被数据量压垮，认知麻痹随之而来，实际上只有 5–7 个指标真正驱动决策。若缺乏重要性过滤门控，每次数据变化都会平等地争夺注意力。' },
+          evidence: [
+          { type: 'customer interview', text: 'When executives face 50 KPIs, decision paralysis sets in; executives review ~30 KPIs but only 5–7 actually influence decisions.', source: 'Interview — Randstad Dashboard Fatigue Study 2026' },
+          { type: 'customer interview', text: '50% of business leaders feel overwhelmed by the volume of data and dashboards they receive daily.', source: 'Interview — LinkedIn/Divekar Dashboard Fatigue Research 2026' },
+          { type: 'customer interview', text: 'Dashboards require users to interrupt their workflow — stop what they are doing, open a separate application, find the relevant information, interpret it, decide what to do next. This creates friction and reduces use.', source: 'Interview — IDC Why Dashboards Are Dead 2026' }
+        ],
+          highlight: true
+        }
+              ],
+          },
+        ],
+      },
+      {
+        id: 'vid-2',
+        name: { en: 'Source', cn: '事实素材采集' },
+        type: 'prereq',
+        emotion: null,
+        emotionNote: { en: 'Data flows in but accuracy and staleness concerns create underlying uncertainty — a neutral but fragile stage.', cn: '数据流入，但准确性和时效性问题带来潜在的不确定性——中性但脆弱的阶段。' },
+        summary: { en: 'SAC Data Change Insights are assembled as factual script material. Data accuracy and source integrity are validated before narrative composition begins.', cn: 'SAC Data Change Insights 被组织为事实性脚本素材，在叙事编排开始之前验证数据准确性与来源可靠性。' },
+        sources: [],
+        signals: [],
+        actions: [
+          { cat: 'trigger', text: { en: 'Pull Data Change Insights as factual script material', cn: '提取 Data Change Insights 作为事实脚本素材' }, role: 'c' },
+          { cat: 'monitor', text: { en: 'Validate data accuracy and source integrity', cn: '验证数据准确性与来源可靠性' }, role: 'i' },
+        ],
+        sentimentEvidence: [],
+        touchpoints: [
+          {
+            id: 'vid-2-tp1',
+            name: { en: 'SAC Data Change Insights', cn: 'SAC Data Change Insights' },
+            userGoal: { en: 'Gather verified factual content to feed the narrative engine', cn: '收集经过验证的事实内容，为叙事引擎提供原材料' },
+            thoughts: [], opportunities: [
+        {
+          text: { en: 'Pull live Data Change Insights at story generation time — prevent stale content from entering the pipeline', cn: '在故事生成时拉取实时 Data Change Insights——防止过时内容进入管道' },
+          tag: 'ai-proposed',
+          highlight: false,
+          agentInfo: {
+            label: { en: 'Live Content Sourcing Agent', cn: '实时内容采集 Agent' },
+            aiPath: 'Skills-based Agent',
+            capabilities: [
+              { en: 'Pulls the latest Data Change Insights from SAC at the moment of story generation', cn: '在故事生成时从 SAC 拉取最新的 Data Change Insights' },
+              { en: 'Flags data points that have changed since the last story version', cn: '标记自上次故事版本以来已发生变化的数据点' },
+              { en: 'Blocks stale screenshots and cached exports from entering the narrative pipeline', cn: '阻止过时截图和缓存导出进入叙事管道' }
+            ]
+          }
+        },
+        {
+          text: { en: 'Verify every narrative claim against source data before story output — ground AI-generated content to prevent misleading executives', cn: '在故事输出前验证每个叙事声明与源数据的一致性——锚定 AI 生成内容，防止误导高管' },
+          tag: 'ai-proposed',
+          highlight: true,
+          agentInfo: {
+            label: { en: 'Narrative Grounding Agent', cn: '叙事数据锚定 Agent' },
+            aiPath: 'Skills-based Agent',
+            capabilities: [
+              { en: 'Ties every generated narrative statement back to a verified data point in storyboard.json', cn: '将每个生成的叙事语句追溯到 storyboard.json 中经过验证的数据点' },
+              { en: 'Flags claims that cannot be grounded in current data and blocks their inclusion', cn: '标记无法在当前数据中锚定的声明并阻止其包含' },
+              { en: 'Provides source attribution for each narrative segment in the story metadata', cn: '在故事元数据中为每个叙事片段提供数据来源归因' }
+            ]
+          }
+        }
+              ], painPoints: [
+        {
+          severity: 'medium',
+          cat: 'timing',
+          aiCat: ['content-generation'],
+          title: { en: 'Static Content Goes Stale Immediately', cn: '静态内容即刻过时' },
+          description: { en: 'Presentations and reports become outdated the moment they are sent. In data-intensive organizations where data changes continuously, screenshots and exported files go stale within hours of distribution.', cn: '演示文稿和报告在发送后即刻过时。在数据持续变化的组织中，截图和导出文件在分发后数小时内就已失效。' },
+          evidence: [
+          { type: 'customer interview', text: 'Static presentations become outdated immediately — as soon as they are sent, they become out of date, especially in organizations where data is constantly changing.', source: 'Interview — Dataiku Stories Product Research 2024' }
+        ],
+          highlight: false
+        },
+        {
+          severity: 'medium',
+          cat: 'manual',
+          aiCat: [],
+          title: { en: 'AI Narrative Accuracy and Grounding Risk', cn: 'AI 叙事准确性与数据锚定风险' },
+          description: { en: 'AI-generated narratives can be fluent but factually wrong. Studies show AI lacks contextual awareness for nuanced domain storytelling; an analog study found 18% of AI-generated summaries contained incomplete or misleading information. Without strong data grounding, generated stories may mislead decision-makers.', cn: 'AI 生成的叙事内容可能流畅但事实有误。研究表明 AI 缺乏细致领域叙事所需的上下文感知；一项类比研究发现 18% 的 AI 生成摘要包含不完整或误导性信息。若缺乏强数据锚定，生成的故事可能误导决策者。' },
+          evidence: [
+          { type: 'customer interview', text: 'AI tools may lack the contextual awareness and domain expertise required for nuanced storytelling — a recurring limitation across 2024–2025 data storytelling literature.', source: 'Interview — University of Amsterdam Data Storytelling Systematic Review 2025' },
+          { type: 'customer interview', text: '18% of AI-generated clinical summaries contained incomplete or misleading information (analog study; BDC grounding architecture mitigates but does not eliminate this risk).', source: 'Interview — JAMA Network Open AI Summary Accuracy Study 2023' }
+        ],
+          highlight: false
+        }
+              ],
+          },
+        ],
+      },
+      {
+        id: 'vid-3',
+        name: { en: 'Orchestrate', cn: '叙事编排' },
+        type: 'focus',
+        emotion: null,
+        emotionNote: { en: 'The orchestration gap is real — existing tools cannot deliver audience-aware narratives, forcing manual storytelling work that SAP Motion is designed to replace.', cn: '编排缺口真实存在——现有工具无法提供面向受众的叙事，迫使手动讲故事，而这正是 SAP Motion 旨在取代的。' },
+        summary: { en: 'Joule Work acts as the narrative protagonist — composing story structure from factual material and generating Storyboard IR using SAC Video Data Stories capabilities combined with a new motion skill.', cn: 'Joule Work 作为叙事编排主角，从事实素材中构建故事结构，结合 SAC Video Data Stories 能力与新增 Motion Skill 生成分镜 IR，输出 storyboard.json。' },
+        sources: [],
+        signals: [],
+        actions: [
+          { cat: 'task',    text: { en: 'Compose narrative structure from factual material', cn: '从事实素材中构建叙事结构' }, role: 'c' },
+          { cat: 'trigger', text: { en: 'Generate storyboard IR via SAC Video Data Stories + new motion skill', cn: '通过 SAC Video Data Stories 能力与新增 Motion Skill 生成分镜 IR' }, role: 'c' },
+          { cat: 'report',  text: { en: 'Output storyboard.json', cn: '输出 storyboard.json' }, role: 'c' },
+        ],
+        sentimentEvidence: [],
+        touchpoints: [
+          {
+            id: 'vid-3-tp1',
+            name: { en: 'Joule Work Narrative Engine', cn: 'Joule Work 叙事引擎' },
+            userGoal: { en: 'Transform raw data signals into a coherent, audience-ready story structure', cn: '将原始数据信号转化为连贯的、面向受众的故事结构' },
+            thoughts: [], opportunities: [
+        {
+          text: { en: 'Tailor story structure, language, and evidence selection to the executive recipient\'s role, data literacy, and decision context', cn: '根据高管受众的角色、数据素养和决策背景，定制故事结构、语言和证据选择' },
+          tag: 'ai-proposed',
+          highlight: true,
+          agentInfo: {
+            label: { en: 'Audience Narrative Agent', cn: '受众叙事 Agent' },
+            aiPath: 'Skills-based Agent',
+            capabilities: [
+              { en: 'Adapts narrative complexity and vocabulary to the recipient\'s role and analytics fluency', cn: '根据受众的角色和分析素养调整叙事复杂度和词汇' },
+              { en: 'Structures the story around the specific decision the executive needs to make', cn: '围绕高管需要做出的具体决策构建故事结构' },
+              { en: 'Selects supporting evidence and data points that resonate with the recipient\'s domain and priorities', cn: '选择与受众领域和优先级相关的支撑证据和数据点' }
+            ]
+          }
+        }
+              ], painPoints: [
+        {
+          severity: 'high',
+          cat: 'fragmentation',
+          aiCat: ['data-driven', 'content-generation'],
+          title: { en: 'AI Storytelling Tools Fail at Audience Judgment and Full-Journey Support', cn: 'AI 叙事工具在受众判断与全链路支持上的缺失' },
+          description: { en: 'Three independent studies confirm AI tools are strongest at drafting, weakest at contextual judgment and end-to-end usability. Analysis and communication stages are unsupported in most tools. All current tools produce one-size-fits-all stories that ignore audience goals, data literacy, and communication intent.', cn: '三项独立研究证实，AI 工具在起草阶段最强，但在上下文判断和端到端可用性方面最弱。大多数工具不支持分析和传播阶段。所有现有工具均生成千篇一律的故事，忽视受众目标、数据素养和沟通意图。' },
+          evidence: [
+          { type: 'customer interview', text: 'AI data storytelling tools are strongest at drafting, but weakest at judgment, context, and end-to-end usability.', source: 'Interview — arXiv Data Storytelling Human-AI Collaboration 2024' },
+          { type: 'customer interview', text: 'Analysis and communication stages are not supported in most data storytelling tools — implementation receives the most AI assistance.', source: 'Interview — Microsoft Research Data Storytelling Tools Review 2024' },
+          { type: 'customer interview', text: 'Current tools create one-size-fits-all data stories that fail to adapt to audience goals and communication needs.', source: 'Interview — arXiv Composing Data Stories with Meta Relations 2025' }
+        ],
+          highlight: true
+        }
+              ],
+          },
+        ],
+      },
+      {
+        id: 'vid-4',
+        name: { en: 'Render', cn: '渲染输出' },
+        type: 'core',
+        emotion: null,
+        emotionNote: { en: 'Rendering is technically capable but latency and static-lock risks lurk beneath — performance confidence is not yet established for live scenarios.', cn: '渲染技术上可行，但延迟和静态锁定风险潜伏其中——实时场景的性能信心尚未建立。' },
+        summary: { en: 'Spec Motion Renderer plays storyboard.json directly — no intermediate conversion. Dual output: a live player that re-renders in place on data refresh, and a deterministic MP4 for offline distribution.', cn: 'Spec Motion Renderer 直接播放 storyboard.json，无需中间转换。双路输出：实时播放器（数据刷新时就地重渲染）与确定性 MP4 导出。' },
+        sources: [],
+        signals: [],
+        actions: [
+          { cat: 'trigger',  text: { en: 'Spec Motion Renderer plays storyboard.json', cn: 'Spec Motion Renderer 播放 storyboard.json' }, role: 'c' },
+          { cat: 'monitor',  text: { en: 'Live player: re-render in place on data refresh', cn: '实时播放器：数据刷新时就地重渲染' }, role: 'c' },
+          { cat: 'transfer', text: { en: 'Generate deterministic MP4 on demand', cn: '按需生成确定性 MP4' }, role: 'c' },
+        ],
+        sentimentEvidence: [],
+        touchpoints: [
+          {
+            id: 'vid-4-tp1',
+            name: { en: 'Spec Motion Renderer', cn: 'Spec Motion Renderer' },
+            userGoal: { en: 'Produce a high-fidelity playable data story in real time with an exportable alternative', cn: '实时生成高保真可播放数据故事，并提供可导出的备用版本' },
+            thoughts: [], opportunities: [
+        {
+          text: { en: 'Pre-compute render paths for high-probability story variants to eliminate live player latency on data refresh', cn: '预计算高概率故事变体的渲染路径，消除数据刷新时的实时播放器延迟' },
+          tag: 'ai-proposed',
+          highlight: false,
+          agentInfo: {
+            label: { en: 'Render Optimization Agent', cn: '渲染优化 Agent' },
+            aiPath: 'Embedded AI',
+            capabilities: [
+              { en: 'Pre-renders high-probability story variants based on KPI trend patterns', cn: '基于 KPI 趋势模式预渲染高概率故事变体' },
+              { en: 'Serves cached renders for near-instant playback on routine data refreshes', cn: '为常规数据刷新提供缓存渲染，实现近即时播放' },
+              { en: 'Flags complex scenes that require full re-render vs. incremental update', cn: '标记需要完整重渲染与增量更新的复杂场景' }
+            ]
+          }
+        }
+              ], painPoints: [
+        {
+          severity: 'medium',
+          cat: 'fragmentation',
+          aiCat: ['content-generation', 'pattern-recognition'],
+          title: { en: 'Static Output Lock-in and Real-Time Render Latency Risk', cn: '静态输出锁定与实时渲染延迟风险' },
+          description: { en: 'AI-generated analytics outputs are typically rendered as static, non-editable images — preventing designers from making adjustments to the final output. Real-time rendering of complex visualizations introduces latency bottlenecks that can undermine the live player experience.', cn: 'AI 生成的分析输出通常以静态不可编辑图像呈现，阻止设计师对最终输出进行调整。复杂可视化的实时渲染还会引入延迟瓶颈，可能削弱实时播放器的体验。' },
+          evidence: [
+          { type: 'customer interview', text: 'AI-generated charts were often rendered as static images — it was critical for data visualization designers to make adjustments to the final output, creating friction in the review and publish loop.', source: 'Interview — Storytelling with Data AI Editable Charts Study 2026' },
+          { type: 'customer interview', text: 'Large datasets, complex visualizations, and real-time rendering can create performance bottlenecks that hurt responsiveness.', source: 'Interview — Lenovo Power of AI Data Storytelling Report 2024' }
+        ],
+          highlight: false
+        }
+              ],
+          },
+        ],
+      },
+      {
+        id: 'vid-5',
+        name: { en: 'Engage', cn: '主动触达' },
+        type: 'core',
+        emotion: null,
+        emotionNote: { en: 'Executives are drowning in search rather than receiving insights — the pull model creates chronic friction at the point of consumption.', cn: '高管忙于寻找而非接收洞察——拉取模式在消费节点造成持续性摩擦。' },
+        summary: { en: 'Joule Work proactively pushes a story card to Advik as the engagement layer. Advik receives the notification and watches the video story inline — no context switching required.', cn: 'Joule Work 作为 engagement layer 主动将故事卡片推送给 Advik，收到通知后可在 Joule Work 内嵌播放器中直接观看，无需切换上下文。' },
+        sources: [],
+        signals: [],
+        actions: [
+          { cat: 'notify',  text: { en: 'Proactively push story card to Advik', cn: '主动将故事卡片推送给 Advik' }, role: 'c' },
+          { cat: 'alert',   text: { en: 'Receive story card notification', cn: '收到故事卡片推送通知' }, role: 'oa' },
+          { cat: 'monitor', text: { en: 'Watch inline playback within Joule Work', cn: '在 Joule Work 中观看内嵌播放' }, role: 'oa' },
+        ],
+        sentimentEvidence: [],
+        touchpoints: [
+          {
+            id: 'vid-5-tp1',
+            name: { en: 'Joule Work Story Card', cn: 'Joule Work 故事卡片' },
+            userGoal: { en: 'Receive and consume a relevant, timely data story without actively seeking it', cn: '无需主动搜索即可接收并消费及时相关的数据故事' },
+            thoughts: [], opportunities: [
+        {
+          text: { en: 'Proactively deliver the right story to the right executive at the right moment — eliminate the data-hunting workflow entirely', cn: '在正确的时机主动将正确的故事推送给正确的高管——彻底消除数据搜寻工作流' },
+          tag: 'ai-proposed',
+          highlight: true,
+          agentInfo: {
+            label: { en: 'Proactive Story Delivery Agent', cn: '主动故事推送 Agent' },
+            aiPath: 'Skills-based Agent',
+            capabilities: [
+              { en: 'Monitors signal significance scores and executive context to determine push timing', cn: '监控信号重要性评分和高管上下文，确定推送时机' },
+              { en: 'Pushes story cards inline within Joule Work — no context switch required', cn: '在 Joule Work 内嵌推送故事卡片——无需切换上下文' },
+              { en: 'Personalises push notification framing to the executive\'s current priorities and role', cn: '根据高管当前的优先级和角色个性化推送通知框架' }
+            ]
+          }
+        }
+              ], painPoints: [
+        {
+          severity: 'high',
+          cat: 'navigation',
+          aiCat: ['repetitive-manual'],
+          title: { en: 'Pull-Model Friction — Executives Hunt for Data Instead of Receiving It', cn: '拉取模式摩擦 — 高管主动寻数而非被动接收' },
+          description: { en: 'Most executives spend more time tracking down data than actually using it. Dashboards require active workflow interruption — stopping work, switching applications, hunting for relevant information, and interpreting before any decision can be made. This friction reduces use and delays action on time-sensitive signals.', cn: '大多数高管花在寻找数据上的时间多于实际使用数据。仪表板需要主动中断工作流——停止工作、切换应用、寻找相关信息并解读，才能做出决策。这种摩擦降低了使用率，并延误了对时间敏感信号的行动。' },
+          evidence: [
+          { type: 'customer interview', text: 'Most executives spend more time tracking down data than actually using it — between scattered spreadsheets, delayed reports, and back-and-forth with analytics teams, insights needed for critical decisions always seem just out of reach.', source: 'Interview — ThoughtSpot Executive Dashboard Research 2026' },
+          { type: 'customer interview', text: 'Dashboards require users to interrupt their workflow — stop what they are doing, open a separate application, find relevant information, interpret it, decide what to do next. This process creates friction and reduces use.', source: 'Interview — IDC Why Dashboards Are Dead 2026' },
+          { type: 'customer interview', text: 'Narrative BI delivers concise, actionable insights directly to executives and managers — the push-to-inbox model is the validated pattern for analytics consumption at leadership level.', source: 'Interview — Querio Conversational AI Analytics Tools Review 2025' }
+        ],
+          highlight: true
+        }
+              ],
+          },
+        ],
+      },
+      {
+        id: 'vid-6',
+        name: { en: 'Refine & Loop', cn: '对话式精修与再生成' },
+        type: 'core',
+        emotion: null,
+        emotionNote: { en: 'Conversational edit interfaces are fundamentally mismatched for precise timeline tasks — trust breaks when outputs are unpredictable and the inspect-undo loop disrupts creative flow.', cn: '对话式编辑界面与精确时间线任务根本不匹配——输出不可预测时信任崩溃，检查-撤销循环打断创作流程。' },
+        summary: { en: 'Advik submits conversational edit intents (e.g. "slow down the second shot"). Joule Work captures the intent, routes it to the orchestrator, and regenerates the storyboard for real-time re-render — a closed loop. The story is a living artifact, not a static export.', cn: 'Advik 通过对话提交修改意图（如"第二镜慢一点"），Joule Work 捕获意图回传至编排器，触发分镜再生成与实时重渲染，形成闭环。故事是活产物，而非导出文件。' },
+        sources: [],
+        signals: [],
+        actions: [
+          { cat: 'task',    text: { en: 'Submit conversational edit intent (e.g. "slow down the second shot")', cn: '提交对话式修改意图（如"第二镜慢一点"）' }, role: 'oa' },
+          { cat: 'trigger', text: { en: 'Capture intent and route to narrative orchestrator', cn: '捕获意图并路由至叙事编排器' }, role: 'c' },
+          { cat: 'trigger', text: { en: 'Regenerate storyboard and re-render in real time', cn: '再生成分镜并实时重渲染' }, role: 'c' },
+          { cat: 'monitor', text: { en: 'Review updated video story', cn: '查看更新后的视频故事' }, role: 'oa' },
+        ],
+        sentimentEvidence: [],
+        touchpoints: [
+          {
+            id: 'vid-6-tp1',
+            name: { en: 'Conversational Edit Loop', cn: '对话式编辑闭环' },
+            userGoal: { en: 'Iteratively refine the story through natural language without leaving Joule Work', cn: '通过自然语言在 Joule Work 内迭代精修故事，无需切换工具' },
+            thoughts: [], opportunities: [
+        {
+          text: { en: 'Disambiguate conversational edit intents and map them to precise storyboard operations — with preview before commit', cn: '消除对话式编辑意图的歧义并将其映射到精确的分镜操作——提交前预览' },
+          tag: 'ai-proposed',
+          highlight: true,
+          agentInfo: {
+            label: { en: 'Edit Intent Agent', cn: '编辑意图 Agent' },
+            aiPath: 'Skills-based Agent',
+            capabilities: [
+              { en: 'Clarifies ambiguous edit requests before execution with a targeted confirmation prompt', cn: '通过针对性的确认提示在执行前澄清模糊的编辑请求' },
+              { en: 'Maps natural language intents to specific storyboard.json field operations', cn: '将自然语言意图映射到特定的 storyboard.json 字段操作' },
+              { en: 'Previews the edit effect in the live player before applying — supports inspect-before-commit flow', cn: '在应用前在实时播放器中预览编辑效果——支持提交前检查流程' },
+              { en: 'Learns from accepted and rejected edits to improve intent accuracy over time', cn: '从已接受和已拒绝的编辑中学习，随时间提升意图识别准确率' }
+            ]
+          }
+        }
+              ], painPoints: [
+        {
+          severity: 'high',
+          cat: 'navigation',
+          aiCat: ['pattern-recognition', 'content-generation'],
+          title: { en: 'Conversational Edit Ambiguity — Intent Lost in Translation', cn: '对话式编辑歧义 — 意图在转译中丢失' },
+          description: { en: 'Natural language video editing suffers from ambiguous requests — users describe edits imprecisely and systems fail to identify the intended clip, scene, or timing element. Fine-grained control is weak in chat-only interfaces; the interaction mode fundamentally mismatches tasks requiring spatial or timeline precision. Unpredictable outputs force inspect-undo-verify loops that break flow.', cn: '自然语言视频编辑面临请求歧义问题——用户描述不精确，系统无法识别目标片段、场景或时间节点。纯对话界面的精细控制能力薄弱，与需要空间或时间线精度的任务存在根本性的交互模式不匹配。不可预测的输出迫使用户进行检查-撤销-验证循环，打断创作流程。' },
+          evidence: [
+          { type: 'customer interview', text: 'Ambiguous requests are a core problem — users describe edits imprecisely and LLM-based editors may fail to identify the intended clip, object, or scene element.', source: 'Interview — arXiv Intelligent Editing System Inline and Chat 2025' },
+          { type: 'customer interview', text: 'Chat is often the wrong interaction mode for tasks where users need to point, select, scrub, compare, or revise directly in context — pure conversation is clunky compared with hybrid interfaces.', source: 'Interview — Smashing Magazine AI Beyond Conversational Interfaces 2024' },
+          { type: 'customer interview', text: 'Unpredictable outputs and hallucinations make trust harder — users need ways to inspect, undo, and verify AI-generated changes before accepting them.', source: 'Interview — arXiv Intelligent Editing System Inline and Chat 2025' }
+        ],
+          highlight: false
+        }
+              ],
+          },
+        ],
+      },
+      {
+        id: 'vid-7',
+        name: { en: 'Share', cn: '分享传播' },
+        type: 'core',
+        emotion: null,
+        emotionNote: { en: 'AI-assisted sharing carries governance responsibility — human-in-the-loop is a design requirement to maintain executive trust at delivery.', cn: 'AI 辅助分享承载治理责任——人在回路中是交付时维护高管信任的设计要求。' },
+        summary: { en: 'Advik selects executive recipients and shares the live story card or exports an MP4. The story remains a living artifact — executives can always access the latest version via the live player.', cn: 'Advik 选择高管受众并分享实时故事卡片或导出 MP4。故事保持活产物属性——高管随时可通过实时播放器查看最新版本。' },
+        sources: [],
+        signals: [],
+        actions: [
+          { cat: 'task',   text: { en: 'Select executive recipients and sharing settings', cn: '选择高管受众并配置分享设置' }, role: 'oa' },
+          { cat: 'notify', text: { en: 'Share live story card or export MP4', cn: '分享实时故事卡片或导出 MP4' }, role: 'oa' },
+          { cat: 'monitor',text: { en: 'Receive and consume the shared story', cn: '接收并消费分享的故事' }, role: 'e' },
+        ],
+        sentimentEvidence: [],
+        touchpoints: [
+          {
+            id: 'vid-7-tp1',
+            name: { en: 'Executive Delivery', cn: '高管传递' },
+            userGoal: { en: 'Deliver a compelling, data-backed narrative to leadership with minimal friction', cn: '以最小摩擦向领导层传递有说服力的数据叙事' },
+            thoughts: [], opportunities: [
+        {
+          text: { en: 'Generate a pre-share governance summary — flagging accuracy risks, stale data, and ungrounded claims before executive delivery', cn: '生成分享前治理摘要——在高管交付前标记准确性风险、过时数据和未锚定声明' },
+          tag: 'ai-proposed',
+          highlight: false,
+          agentInfo: {
+            label: { en: 'Story Governance Agent', cn: '故事治理 Agent' },
+            aiPath: 'Embedded AI',
+            capabilities: [
+              { en: 'Generates a pre-share checklist covering data freshness, claim grounding, and audience fit', cn: '生成涵盖数据时效性、声明锚定和受众适配的分享前检查清单' },
+              { en: 'Flags narrative segments where grounding confidence falls below threshold', cn: '标记锚定置信度低于阈值的叙事片段' },
+              { en: 'Requires explicit human sign-off before the story is delivered to executive recipients', cn: '在故事交付给高管受众前要求明确的人工审批' }
+            ]
+          }
+        }
+              ], painPoints: [
+        {
+          severity: 'medium',
+          cat: 'approval',
+          aiCat: ['content-generation'],
+          title: { en: 'AI-Assisted Sharing Requires a Human Governance Gate', cn: 'AI 辅助分享需要人工治理门控' },
+          description: { en: 'Analogous AI-assisted analytics products confirm that AI-generated narratives require human review and validation before stakeholder delivery. Without a governance gate, misleading or outdated AI content can reach executives unchecked — undermining trust in both the story and the platform. Human-in-the-loop is a design requirement, not an optional safeguard.', cn: '类比 AI 辅助分析产品证实，AI 生成的叙事内容在向利益相关者交付前需要人工审查和验证。若缺乏治理门控，误导性或过时的 AI 内容可能未经审查就触达高管，损害对故事本身和平台的信任。人在回路中是设计要求，而非可选保障措施。' },
+          evidence: [
+          { type: 'customer interview', text: 'Power BI Copilot reduces friction for executive reporting but still requires human review and validation before publishing to stakeholders — governance and semantic model readiness are prerequisites for trusted AI-assisted sharing.', source: 'Interview — BixTech Power BI Copilot Practice Report 2026' }
+        ],
+          highlight: false
+        }
+              ],
+          },
+        ],
+      },
+    ],
+  }],
+};
+
+// ═══════════════════════════════════════════════
+//  I18N
+// ═══════════════════════════════════════════════
+const I18N_EN = {
+  'ui.persona':  'Persona',
+  'ui.shoSetup': 'Setup',
+  'leg.setup':   'Implementation Specialist scope',
+  'leg.ref':     'Reference',
+  'leg.high':    'High',
+  'leg.medium':  'Medium',
+  'leg.low':     'Low',
+  'leg.highlight': 'Highlight',
+
+  'row.actions':    'Actions',
+  'row.touchpoints':'Touchpoints',
+  'row.painPoints': 'Pain Points',
+  'row.opps':       'AI OPPORTUNITIES',
+  'row.emotion':    'Emotion',
+
+  'cat.config':   'Config',
+  'cat.upload':   'Upload',
+  'cat.approve':  'Approve',
+  'cat.monitor':  'Monitor',
+  'cat.alert':    'Alert',
+  'cat.report':   'Report',
+  'cat.transfer': 'Transfer',
+  'cat.task':     'Task',
+  'cat.notify':   'Notify',
+  'cat.trigger':  'Trigger',
+
+  'role.c':  'Joule Work',
+  'role.m':  'Role B',
+  'role.e':  'Executive',
+  'role.i':  'SAP Developer',
+  'role.oa': 'Advik',
+
+  'sn.vid-1': 'Detect',
+  'sn.vid-2': 'Source',
+  'sn.vid-3': 'Orchestrate',
+  'sn.vid-4': 'Render',
+  'sn.vid-5': 'Engage',
+  'sn.vid-6': 'Refine & Loop',
+  'sn.vid-7': 'Share',
+
+  'ss.vid-1': 'SAC My Metrics monitors KPI changes. Story Value Evaluator scores each signal — only high-score changes enter the pipeline.',
+  'ss.vid-2': 'SAC Data Change Insights assembled as factual script material. Data accuracy validated before narrative composition.',
+  'ss.vid-3': 'Joule Work composes narrative structure and generates Storyboard IR using SAC Video Data Stories + new motion skill.',
+  'ss.vid-4': 'Spec Motion Renderer plays storyboard.json. Dual output: live player (re-renders on refresh) + deterministic MP4.',
+  'ss.vid-5': 'Joule Work proactively pushes story card to Advik. Inline playback — no context switching required.',
+  'ss.vid-6': 'Conversational edit intents feed back to the orchestrator. Storyboard regenerates in real time — closed loop. Story is a living artifact.',
+  'ss.vid-7': 'Advik shares the live story card or exports MP4. Story remains a living artifact — executives always see the latest version.',
+
+  'en.vid-1': '',
+  'en.vid-2': '',
+  'en.vid-3': '',
+  'en.vid-4': '',
+  'en.vid-5': '',
+  'en.vid-6': '',
+  'en.vid-7': '',
+};
+
+// ═══════════════════════════════════════════════
+//  ROWS
+// ═══════════════════════════════════════════════
+const ROWS = [
+  { id: 'actions',      labelKey: 'row.actions',    cls: 'row-act' },
+  { id: 'painPoints',   labelKey: 'row.painPoints', cls: 'row-pain'},
+  { id: 'opportunities',labelKey: 'row.opps',       cls: 'row-opp' },
+];
+
+// ═══════════════════════════════════════════════
+//  ROLES STRIP
+// ═══════════════════════════════════════════════
+const ROLES_STRIP_DATA = [
+  {
+    cls: 'rc-oa',
+    primary: true,
+    nameEN: 'Advik',
+    nameCN: 'Advik',
+    descEN: 'LOB Consumer — seeks up-to-date, easy-to-consume insights for data-driven decisions',
+    descCN: 'LOB 消费者 — 寻求最新的、易于消费的数据洞察，支持数据驱动决策',
+  },
+  {
+    cls: 'rc-c',
+    primary: false,
+    nameEN: 'Joule Work',
+    nameCN: 'Joule Work',
+    descEN: 'AI engagement layer — narrative orchestrator bridging natural language to SAC capabilities',
+    descCN: 'AI engagement 层 — 叙事编排主角，连接自然语言与 SAC 能力',
+  },
+  {
+    cls: 'rc-i',
+    primary: false,
+    nameEN: 'SAP Developer / Data Modeler',
+    nameCN: 'SAP 开发者 / 数据建模师',
+    descEN: 'Maintains SAC content, data models, and video templates powering the pipeline',
+    descCN: '维护支撑管道运行的 SAC 内容、数据模型与视频模板',
+  },
+  {
+    cls: 'rc-e',
+    primary: false,
+    nameEN: 'Executive',
+    nameCN: '高管',
+    descEN: 'Final recipient — receives and consumes the shared video story',
+    descCN: '最终受众 — 接收并消费分享的视频故事',
+  },
+];
+
+function renderRolesStrip() {
+  const container = document.getElementById('roles-strip-container');
+  if (!container) return;
+  const labelText = 'Roles';
+  const cards = ROLES_STRIP_DATA.map(r => {
+    const primaryCls = r.primary ? ' rc-primary-persona' : '';
+    const dispName = (currentLang === 'cn' && r.nameCN) ? r.nameCN : r.nameEN;
+    const dispDesc = (currentLang === 'cn' && r.descCN) ? r.descCN : r.descEN;
+    const label = r.primary ? `${dispName} <span class="role-primary-tag">Primary Persona</span>` : dispName;
+    return `<div class="role-card ${r.cls}${primaryCls}">
+      <div class="role-card-head">
+        <span class="role-card-name">${label}</span>
+      </div>
+      <div class="role-card-desc">${dispDesc}</div>
+    </div>`;
+  }).join('');
+  container.innerHTML = `<div class="roles-strip">
+    <span class="roles-strip-label">${labelText}</span>
+    ${cards}
+  </div>`;
+}
+
+
+// ═══════════════════════════════════════════════
+//  STATE
+// ═══════════════════════════════════════════════
+let currentView = 'full';
+let showSetup   = true;
+let activeActionRoles = new Set(['i', 'c', 'm', 'e', 'oa']);
+let activeSourceTypes  = new Set(['as-is', 'customer influence', 'customer interview', 'service now', 'wcr', 'px comments']);
+
+function t(key, fallback) {
+  return I18N_EN[key] || fallback || key;
+}
+
+
+// ═══════════════════════════════════════════════
+//  LANGUAGE TOGGLE (CN/EN)
+// ═══════════════════════════════════════════════
+let currentLang = localStorage.getItem('journeyMapLang') || 'en';
+
+function txt(val) {
+  if (val !== null && val !== undefined && typeof val === 'object' && !Array.isArray(val)) {
+    return (val[currentLang] !== undefined ? val[currentLang] : (val.en !== undefined ? val.en : ''));
+  }
+  return String(val === null || val === undefined ? '' : val);
+}
+
+function toggleLang() {
+  currentLang = currentLang === 'en' ? 'cn' : 'en';
+  localStorage.setItem('journeyMapLang', currentLang);
+  renderMatrix();
+  renderRolesStrip();
+}
+
+// ═══════════════════════════════════════════════
+//  RENDER HELPERS
+// ═══════════════════════════════════════════════
+
+function stageType(stage) {
+  if (stage.isSetup) return 'setup';
+  return stage.type || 'focus';
+}
+
+function stageBadges(stage) {
+  const type = stageType(stage);
+  const labels = {
+    setup: `<span class="stage-badge badge-setup">Implementation Specialist scope</span>`,
+    ref:    `<span class="stage-badge badge-ref">Reference</span>`,
+    prereq: `<span class="stage-badge badge-prereq">Prerequisite</span>`,
+    focus:  `<span class="stage-badge badge-key">Key</span>`,
+    core:   `<span class="stage-badge badge-key">Key</span>`,
+  };
+  return labels[type] || '';
+}
+
+function renderEmotionChip(emotion) {
+  return '';
+}
+
+function renderRoleChips(stage) {
+  const roleSet = new Set();
+  stage.actions.forEach(a => {
+    roleSet.add(a.role);
+    if (a.collab) a.collab.forEach(r => roleSet.add(r));
+  });
+  const ROLE_INFO = {
+    c: { cn: 'Joule Work', en: 'Joule Work', cls: 'rc-c' },
+    m: { cn: 'Role B', en: 'Role B', cls: 'rc-m' },
+    e: { cn: '高管', en: 'Executive', cls: 'rc-e' },
+    i: { cn: 'SAP开发者', en: 'SAP Developer', cls: 'rc-i' },
+    oa: { cn: 'Advik', en: 'Advik', cls: 'rc-oa' },
+  };
+  // Consistent display order: i → oa → c → m → e
+  return ['oa', 'm', 'c', 'e', 'i']
+    .filter(r => roleSet.has(r))
+    .map(r => {
+      const info = ROLE_INFO[r];
+      return `<span class="role-chip ${info.cls}">${info.en}</span>`;
+    }).join('');
+}
+
+function roleLabel(role) {
+  return I18N_EN[`role.${role}`] || role;
+}
+
+function actionHasApp(action, stageId) {
+  if (!action.tpId) return false;
+  const stage = DATA.industries[0].stages.find(s => s.id === stageId);
+  const tp = stage && stage.touchpoints.find(t => t.id === action.tpId);
+  return !!(tp && tp.apps && tp.apps.length);
+}
+
+function renderActionChip(action, stageId, idx) {
+  const text = I18N_EN[`at.${stageId}__${idx}`] || txt(action.text);
+  const catLabel = I18N_EN[`cat.${action.cat}`] || action.cat;
+  const roleCls = `cr-${action.role}`;
+  const collabRoles = action.collab
+    ? action.collab.map(r => `<span class="chip-role cr-${r}">${roleLabel(r)}</span>`).join('')
+    : '';
+  const noHoverCls = actionHasApp(action, stageId) ? '' : ' no-hover';
+  return `<div class="action-chip${noHoverCls}" data-action="${stageId}__${idx}">
+    <span class="chip-cat">${catLabel}</span>
+    <span>${text}</span>
+    <span class="chip-role ${roleCls}">${roleLabel(action.role)}</span>${collabRoles}
+  </div>`;
+}
+
+function renderActionsGrouped(actions, stageId) {
+  // Collect actions with their original indices (needed for i18n key lookup)
+  const indexed = actions.map((a, i) => ({ action: a, idx: i }));
+  // Group by cat, preserving first-appearance order
+  const groups = [];
+  const seen = {};
+  indexed.forEach(({ action, idx }) => {
+    if (!seen[action.cat]) {
+      seen[action.cat] = [];
+      groups.push({ cat: action.cat, items: seen[action.cat] });
+    }
+    seen[action.cat].push({ action, idx });
+  });
+
+  return groups.map(({ cat, items }) => {
+    // Filter by active roles
+    const visible = items.filter(({ action }) => activeActionRoles.has(action.role));
+    if (!visible.length) return '';
+
+    if (visible.length === 1 && items.length === 1) {
+      return renderActionChip(visible[0].action, stageId, visible[0].idx);
+    }
+    if (visible.length === 1) {
+      return renderActionChip(visible[0].action, stageId, visible[0].idx);
+    }
+    const catLabel = I18N_EN[`cat.${cat}`] || cat;
+    const branches = visible.map(({ action, idx }) => {
+      const text = I18N_EN[`at.${stageId}__${idx}`] || txt(action.text);
+      const roleCls = `cr-${action.role}`;
+      const collabRoles = action.collab
+        ? action.collab.map(r => `<span class="chip-role cr-${r}">${roleLabel(r)}</span>`).join('')
+        : '';
+      const noHoverCls = actionHasApp(action, stageId) ? '' : ' no-hover';
+      return `<div class="action-branch-item${noHoverCls}" data-action="${stageId}__${idx}">
+        <span>${text}</span>
+        <span class="chip-role ${roleCls}">${roleLabel(action.role)}</span>${collabRoles}
+      </div>`;
+    }).join('');
+    return `<div class="action-group">
+      <div class="action-group-header">
+        <span class="chip-cat">${catLabel}</span>
+        <span class="group-count">${visible.length}</span>
+      </div>
+      <div class="action-branch-list">${branches}</div>
+    </div>`;
+  }).join('');
+}
+
+function renderTpCard(tp, isVisible) {
+  const name  = I18N_EN[`tpn.${tp.id}`] || txt(tp.name);
+  const goal  = I18N_EN[`tg.${tp.id}`]  || txt(tp.userGoal);
+  const hidCls = isVisible ? '' : 'view-hidden';
+  const appsHtml = (tp.apps && tp.apps.length)
+    ? `<div class="tp-apps">${tp.apps.map(a =>
+        `<span class="tp-app-chip">⬡ ${a.name}<span class="app-id"> · ${a.id}</span></span>`
+      ).join('')}</div>`
+    : '';
+  return `<div class="tp-card ${hidCls}" data-tp="${tp.id}">
+    <div class="tp-name" data-editable data-key="tpn.${tp.id}" data-field="name" data-tp="${tp.id}">${name}</div>
+    <div class="tp-goal" data-editable data-key="tg.${tp.id}" data-field="userGoal" data-tp="${tp.id}">${goal}</div>
+    ${appsHtml}
+    <div class="tp-id-tag">${tp.id}</div>
+  </div>`;
+}
+
+const PERSONA_LABEL = { cc: 'CC', wbs: 'Project', both: 'Cost Center+Project', m: 'Manager', e: 'Employee' };
+
+function togglePainGroup(gid) {
+  document.getElementById(gid)?.classList.toggle('collapsed');
+  syncRowHeights();
+}
+
+function renderPainCard(pp, tpId, idx, isVisible) {
+  const title = I18N_EN[`pt.${tpId}__${idx}`] || txt(pp.title);
+  const desc  = I18N_EN[`pd.${tpId}__${idx}`] || txt(pp.description);
+  const noEv  = pp.evidence.length === 0;
+  const evLabel = noEv ? 'No evidence yet' : `${pp.evidence.length}`;
+  const hidCls = isVisible ? '' : 'view-hidden';
+  const pKey = (pp.persona || '').toLowerCase();
+  const personaBadge = (pKey && pKey !== 'wbs' && pKey !== 'both')
+    ? `<span class="persona-badge pb-${pKey}">${PERSONA_LABEL[pKey] || pp.persona}</span>`
+    : '';
+  return `<div class="pain-card sev-${pp.severity} ${hidCls}" data-sev="${pp.severity}" data-highlight="${pp.highlight}" data-pain="${tpId}__${idx}">
+    <div class="pain-head">
+      <span class="pain-title" data-editable data-key="pt.${tpId}__${idx}">${title}</span>
+    </div>
+    <div class="pain-desc" data-editable data-key="pd.${tpId}__${idx}">${desc}</div>
+    <div class="pain-meta">
+      <span class="evidence-pill ${noEv ? 'no-ev' : ''}">${evLabel}</span>
+      ${personaBadge}
+    </div>
+  </div>`;
+}
+
+function renderPainGrouped(stage) {
+  const multiTp = stage.touchpoints.length > 1;
+  const SRC_RANK = { 'customer influence': 0, 'customer interview': 0, 'service now': 1, 'as-is': 2 };
+  const srcRank = pp => pp.evidence.length ? (SRC_RANK[pp.evidence[0].type] ?? 3) : 4;
+  let html = '';
+  stage.touchpoints.forEach(tp => {
+    if (!tp.painPoints.length) return;
+    const sorted = tp.painPoints
+      .map((pp, i) => ({ pp, i }))
+      .sort((a, b) => {
+        const evDiff = b.pp.evidence.length - a.pp.evidence.length;
+        return evDiff !== 0 ? evDiff : srcRank(a.pp) - srcRank(b.pp);
+      });
+    const cards = sorted.map(({ pp, i }) => renderPainCard(pp, tp.id, i, isPainVisible(pp))).join('');
+    if (multiTp) {
+      const tpName = I18N_EN[`tpn.${tp.id}`] || txt(tp.name);
+      const count = tp.painPoints.length;
+      const gid = `pg-${tp.id}`;
+      html += `<div class="pain-group" id="${gid}">
+        <div class="pain-group-header" onclick="togglePainGroup('${gid}')">
+          <span class="pain-group-label">${tpName}</span>
+          <span class="pain-group-count">${count}</span>
+          <span class="pain-group-chevron">▼</span>
+        </div>
+        <div class="pain-group-cards">${cards}</div>
+      </div>`;
+    } else {
+      html += cards;
+    }
+  });
+  return html;
+}
+
+function renderOppCard(opp, tpId, idx, isVisible) {
+  const text = I18N_EN[`ot.${tpId}__${idx}`] || txt(opp.text);
+  const hlCls = opp.highlight ? 'is-highlight' : '';
+  const npCls = opp.pitched === false ? 'not-pitched' : (opp.inTheRoom ? 'in-the-room' : '');
+  const hidCls = isVisible ? '' : 'view-hidden';
+  let linkedAttr = '', linkCls = '';
+  if (opp.relatedPains && opp.relatedPains.length) {
+    linkedAttr = ` data-linked-pains="${opp.relatedPains.map(i => `${tpId}__${i}`).join(',')}"`;
+    linkCls = ' has-linked-pain';
+  } else if (opp.linkedPainIdx !== undefined) {
+    linkedAttr = ` data-linked-pains="${tpId}__${opp.linkedPainIdx}"`;
+    linkCls = ' has-linked-pain';
+  }
+  let capsHtml = '';
+  if (opp.agentInfo && opp.agentInfo.capabilities) {
+    const caps = opp.agentInfo.capabilities.map((c, ci) => {
+      const capText = I18N_EN[`oc.${tpId}__${idx}__${ci}`] || txt(c);
+      return `<li class="opp-cap">${capText}</li>`;
+    }).join('');
+    capsHtml = `<ul class="opp-caps">${caps}</ul>`;
+  }
+  const agentLabel = (opp.agentInfo && opp.agentInfo.label)
+    ? `<div class="opp-agent-label">${txt(opp.agentInfo.label)}</div>`
+    : '';
+  const notPitchedBadge = opp.pitched === false
+    ? `<div class="opp-not-pitched-badge">AI PROPOSED</div>`
+    : '';
+  const inTheRoomBadge = opp.inTheRoom
+    ? `<div class="opp-in-the-room-badge">In the Room</div>`
+    : '';
+  const TAG_LABELS = { 'ai-proposed': 'AI Proposed', 'aha': 'On Roadmap' };
+  const tagBadge = (opp.tag && TAG_LABELS[opp.tag])
+    ? `<span class="opp-tag-badge opp-tag-${opp.tag}">${TAG_LABELS[opp.tag]}</span>`
+    : '';
+  const cardHeader = (tagBadge || notPitchedBadge || inTheRoomBadge)
+    ? `<div class="opp-card-header">${tagBadge}${notPitchedBadge}${inTheRoomBadge}</div>`
+    : '';
+  return `<div class="opp-card ${hlCls} ${npCls} ${hidCls}${linkCls}" data-highlight="${opp.highlight}" data-opp="${tpId}__${idx}"${linkedAttr}>
+    ${cardHeader}${agentLabel}
+    <div class="opp-text" data-editable data-key="ot.${tpId}__${idx}">${text}</div>
+    ${capsHtml}
+  </div>`;
+}
+
+function isPainVisible(pp) {
+  let visibleByView;
+  if (currentView === 'full')            visibleByView = true;
+  else if (currentView === 'importance') visibleByView = pp.severity === 'high';
+  else if (currentView === 'highlights') visibleByView = pp.highlight === true;
+  else if (currentView === 'ai')         visibleByView = false;
+  else                                   visibleByView = true;
+  if (!visibleByView) return false;
+  if (pp.evidence.length === 0) return true;
+  return pp.evidence.some(ev => {
+    let t = ev.type;
+    if (t === 'service now' && (ev.source || '').toLowerCase().includes('wcr')) t = 'wcr';
+    return activeSourceTypes.has(t);
+  });
+}
+
+function isOppVisible(opp) {
+  if (currentView === 'full')       return true;
+  if (currentView === 'importance') return opp.highlight === true;
+  if (currentView === 'highlights') return opp.highlight === true;
+  if (currentView === 'ai')         return true;
+  return true;
+}
+
+function isTpVisible(tp) {
+  if (currentView === 'full')  return true;
+  if (currentView === 'ai')    return tp.opportunities && tp.opportunities.length > 0;
+  // Importance / Highlights: show TP if it has any visible pain or opp
+  const hasVisiblePain = tp.painPoints.some(isPainVisible);
+  const hasVisibleOpp  = (tp.opportunities || []).some(isOppVisible);
+  return hasVisiblePain || hasVisibleOpp;
+}
+
+
+// ═══════════════════════════════════════════════
+//  MAIN RENDER
+// ═══════════════════════════════════════════════
+function syncRowHeights() {
+  // Reset explicit heights so natural content height is measurable
+  document.querySelectorAll('.row-label-spacer, .row-label-cell, .row-cell, .stage-top').forEach(el => {
+    el.style.height = '';
+  });
+
+  const visibleCols = [...document.querySelectorAll('.stage-col:not(.hidden-setup)')];
+  if (!visibleCols.length) return;
+
+  // Spacer height = max of (stage-header + stage-summary) across visible cols
+  let maxTopH = 0;
+  visibleCols.forEach(col => {
+    const h = col.querySelector('.stage-top')?.offsetHeight || 0;
+    if (h > maxTopH) maxTopH = h;
+  });
+  const spacer = document.querySelector('.row-label-spacer');
+  if (spacer && maxTopH > 0) spacer.style.height = maxTopH + 'px';
+  // Force all stage-top wrappers to the same height so rows below align
+  document.querySelectorAll('.stage-col .stage-top').forEach(el => {
+    el.style.height = maxTopH + 'px';
+  });
+
+  // Each data row
+  const rows = [
+    { cellSel: '.emotion-row', labelSel: '.row-emotion' },
+    { cellSel: '.actions-row', labelSel: '.row-act'  },
+    { cellSel: '.tp-row',      labelSel: '.row-tp'   },
+    { cellSel: '.pain-row',    labelSel: '.row-pain' },
+    { cellSel: '.opp-row',     labelSel: '.row-opp'  },
+  ];
+  rows.forEach(({ cellSel, labelSel }) => {
+    let maxH = 0;
+    visibleCols.forEach(col => {
+      const cell = col.querySelector(cellSel);
+      if (cell && cell.offsetHeight > maxH) maxH = cell.offsetHeight;
+    });
+    if (!maxH) return;
+    document.querySelectorAll(`.stage-col ${cellSel}`).forEach(cell => {
+      cell.style.height = maxH + 'px';
+    });
+    const labelEl = document.querySelector(labelSel);
+    if (labelEl) labelEl.style.height = Math.max(maxH, labelEl.scrollHeight) + 'px';
+  });
+}
+
+function refreshActionCells() {
+  const stages = DATA.industries[0].stages;
+  stages.forEach(stage => {
+    const col = document.querySelector(`.stage-col[data-stage="${stage.id}"]`);
+    if (!col) return;
+    const cell = col.querySelector('.actions-row');
+    if (!cell) return;
+    cell.style.height = '';
+    const chips = renderActionsGrouped(stage.actions, stage.id);
+    cell.innerHTML = chips
+      ? `<div class="action-chips">${chips}</div>`
+      : `<div class="cell-placeholder">—</div>`;
+  });
+  syncRowHeights();
+}
+
+function countPainBySourceType() {
+  const counts = { 'as-is': 0, 'customer influence': 0, 'customer interview': 0, 'service now': 0, 'wcr': 0, 'px comments': 0 };
+  DATA.industries[0].stages.forEach(stage => {
+    stage.touchpoints.forEach(tp => {
+      tp.painPoints.forEach(pp => {
+        const seen = new Set();
+        pp.evidence.forEach(ev => {
+          let t = ev.type;
+          if (t === 'service now' && (ev.source || '').toLowerCase().includes('wcr')) t = 'wcr';
+          if (t in counts && !seen.has(t)) {
+            counts[t]++;
+            seen.add(t);
+          }
+        });
+      });
+    });
+  });
+  return counts;
+}
+
+function refreshPainCells() {
+  const stages = DATA.industries[0].stages;
+  stages.forEach(stage => {
+    const col = document.querySelector(`.stage-col[data-stage="${stage.id}"]`);
+    if (!col) return;
+    const cell = col.querySelector('.pain-row');
+    if (!cell) return;
+    cell.style.height = '';
+    const painHtml = renderPainGrouped(stage);
+    const inner = cell.querySelector('.pain-cards');
+    if (inner) inner.innerHTML = painHtml || '<div class="cell-placeholder">—</div>';
+  });
+  syncRowHeights();
+}
+
+function renderMatrix() {
+  const stages = DATA.industries[0].stages;
+  const matrix = document.getElementById('journey-matrix');
+
+  // ── Row-labels column ──
+  const eyeOpen = `<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>`;
+  const eyeOff  = `<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/><path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/><line x1="1" y1="1" x2="23" y2="23"/></svg>`;
+  let labelsHtml = `<div class="row-labels-col">
+    <div class="row-label-spacer">
+      <span>Stage</span>
+    </div>`;
+  ROWS.forEach(row => {
+    const label = I18N_EN[row.labelKey] || row.id;
+    if (row.id === 'actions') {
+      const ROLE_LABELS = {
+        c:  { cn: 'Joule Work', en: 'Joule Work' },
+        m:  { cn: 'Role B', en: 'Role B' },
+        e:  { cn: '高管', en: 'Executive' },
+        i:  { cn: 'SAP开发者', en: 'SAP Developer' },
+        oa: { cn: 'Advik', en: 'Advik' },
+      };
+      const cbHtml = ['oa', 'm', 'c', 'e', 'i'].map(r => {
+        const lbl = ROLE_LABELS[r].en;
+        const chk = activeActionRoles.has(r) ? 'checked' : '';
+        return `<label class="act-role-cb role-${r}"><input type="checkbox" value="${r}" ${chk}>${lbl}</label>`;
+      }).join('');
+      labelsHtml += `<div class="row-label-cell ${row.cls}">
+        <span>${label}</span>
+        <div class="act-role-filters">${cbHtml}</div>
+      </div>`;
+    } else if (row.id === 'painPoints') {
+      const SOURCE_LABELS = {
+        'as-is':              { cn: 'As-is process derived', en: 'As-is process derived' },
+        'customer influence': { cn: 'Customer Influence',    en: 'Customer Influence'    },
+        'customer interview': { cn: 'Customer Interview',    en: 'Customer Interview'    },
+        'service now':        { cn: 'ServiceNow',            en: 'ServiceNow'            },
+        'wcr':                { cn: 'WCR',                   en: 'WCR'                   },
+        'px comments':        { cn: 'PX Comments',           en: 'PX Comments'           },
+      };
+      const counts = countPainBySourceType();
+      const cbHtml = ['customer influence', 'customer interview', 'service now', 'wcr', 'px comments', 'as-is'].map(stype => {
+        const lbl  = SOURCE_LABELS[stype].en;
+        const chk  = activeSourceTypes.has(stype) ? 'checked' : '';
+        const cnt  = counts[stype];
+        const slug = stype.replace(/\s+/g, '-');
+        return `<label class="src-type-cb src-${slug}"><input type="checkbox" value="${stype}" ${chk}>${lbl} <span class="src-count">(${cnt})</span></label>`;
+      }).join('');
+      labelsHtml += `<div class="row-label-cell ${row.cls}">
+        <span>${label}</span>
+        <div class="src-type-filters">${cbHtml}</div>
+      </div>`;
+    } else {
+      labelsHtml += `<div class="row-label-cell ${row.cls}">${label}</div>`;
+    }
+  });
+  labelsHtml += `</div>`;
+
+  // ── Stage columns ──
+  let stagesHtml = '';
+  let pastSetup = false;
+
+  stages.forEach(stage => {
+    const type = stageType(stage);
+    const isSetup = stage.isSetup === true;
+
+    if (!isSetup && !pastSetup) {
+      pastSetup = true;
+    }
+
+    const name     = I18N_EN[`sn.${stage.id}`] || txt(stage.name);
+    const summary  = I18N_EN[`ss.${stage.id}`] || txt(stage.summary);
+    const setupCls = isSetup ? 'type-setup' + (!showSetup ? ' hidden-setup' : '') : '';
+
+    // ── Header ──
+    let colHtml = `<div class="stage-col type-${type} ${setupCls}" data-stage="${stage.id}">
+      <div class="stage-top">
+        <div class="stage-header">
+          <div class="stage-name">${name}</div>
+          <div class="stage-id">${stage.id}</div>
+          ${renderEmotionChip(stage.emotion)}
+        </div>
+        <div class="stage-summary">${summary}</div>
+      </div>`;
+
+    // ── Emotion row ──
+    const EMO_MAP = {
+      1: '😫', 2: '😕', 3: '😌', 4: '🙂', 5: '😊', 6: '🧘', 7: '😮‍💨', 8: '😰',
+    };
+    const emoNote = I18N_EN[`en.${stage.id}`] || stage.emotionNote || '';
+    colHtml += `<div class="row-cell emotion-row">
+      <div class="emotion-cell">
+        <span class="emo-icon">${EMO_MAP[stage.emotion] || ''}</span>
+        <span class="emo-note">${emoNote}</span>
+      </div>
+    </div>`;
+
+    // ── Actions row ──
+    const actionChips = stage.actions && stage.actions.length
+      ? renderActionsGrouped(stage.actions, stage.id)
+      : '';
+    colHtml += `<div class="row-cell actions-row">${
+      actionChips
+        ? `<div class="action-chips">${actionChips}</div>`
+        : `<div class="cell-placeholder">—</div>`
+    }</div>`;
+
+    // ── Touchpoints row ──
+    const tpHtml = stage.touchpoints
+      .map(tp => renderTpCard(tp, isTpVisible(tp)))
+      .join('');
+    colHtml += `<div class="row-cell tp-row"><div class="tp-cards">${tpHtml || '<div class="cell-placeholder">—</div>'}</div></div>`;
+
+    // ── Pain Points row ──
+    const painHtml = renderPainGrouped(stage);
+    colHtml += `<div class="row-cell pain-row"><div class="pain-cards">${painHtml || '<div class="cell-placeholder">—</div>'}</div></div>`;
+
+    // ── Opportunities row ──
+    let oppHtml = '';
+    stage.touchpoints.forEach(tp => {
+      (tp.opportunities || []).forEach((opp, i) => {
+        oppHtml += renderOppCard(opp, tp.id, i, isOppVisible(opp));
+      });
+    });
+    colHtml += `<div class="row-cell opp-row"><div class="opp-cards">${oppHtml || `<div class="cell-placeholder">${currentView === 'ai' ? '—' : '—'}</div>`}</div></div>`;
+
+    colHtml += `</div>`; // close stage-col
+    stagesHtml += colHtml;
+  });
+
+  matrix.innerHTML = labelsHtml + stagesHtml;
+  requestAnimationFrame(() => requestAnimationFrame(syncRowHeights));
+}
+
+
+// ═══════════════════════════════════════════════
+//  EVENT HANDLERS
+// ═══════════════════════════════════════════════
+
+
+
+// Setup stages toggle (delegated — button lives inside re-rendered matrix)
+document.getElementById('journey-matrix').addEventListener('click', e => {
+  if (e.target.id === 'setup-toggle') {
+    showSetup = !showSetup;
+    renderMatrix();
+  }
+});
+
+// Action role filter checkboxes (delegated — label column re-renders on renderMatrix)
+document.getElementById('journey-matrix').addEventListener('change', e => {
+  const cb = e.target.closest('.act-role-cb input[type=checkbox]');
+  if (!cb) return;
+  if (cb.checked) activeActionRoles.add(cb.value);
+  else activeActionRoles.delete(cb.value);
+  refreshActionCells();
+});
+
+// Source type filter checkboxes (delegated — label column re-renders on renderMatrix)
+document.getElementById('journey-matrix').addEventListener('change', e => {
+  const cb = e.target.closest('.src-type-cb input[type=checkbox]');
+  if (!cb) return;
+  if (cb.checked) activeSourceTypes.add(cb.value);
+  else activeSourceTypes.delete(cb.value);
+  refreshPainCells();
+});
+
+
+// ═══════════════════════════════════════════════
+//  INIT
+// ═══════════════════════════════════════════════
+document.addEventListener("DOMContentLoaded", function() {
+  const stored = localStorage.getItem("journeyMapLang");
+  if (stored) currentLang = stored;
+});
+renderRolesStrip();
+renderMatrix();
+
+
+// ═══════════════════════════════════════════════
+//  DETAIL PANEL
+// ═══════════════════════════════════════════════
+
+// State: what's selected
+const dpState = { type: null, stageId: null, tpId: null, idx: null };
+
+function dpT(key, fallback) {
+  return I18N_EN[key] || fallback || '';
+}
+
+function dpEvHTML(evList) {
+  if (!evList || evList.length === 0)
+    return `<p class="dp-ev-empty">${'No evidence yet'}</p>`;
+  return `<div class="dp-ev-list">${evList.map(e => {
+    let typeNorm = (e.type || '').toLowerCase().replace(/\s+/g, '-');
+    if (typeNorm === 'service-now') typeNorm = 'servicenow';
+    if (typeNorm === 'customer-influence') typeNorm = 'customer-voice';
+    if (typeNorm === 'servicenow' && (e.source || '').toLowerCase().includes('wcr')) typeNorm = 'wcr';
+    const VALID_CLASSES = ['interview','survey','analytics','servicenow','support','roadmap','customer-voice','customer-interview','wcr','as-is','observation'];
+    const typeClass = VALID_CLASSES.includes(typeNorm) ? typeNorm : 'default';
+    const TYPE_DISPLAY = {
+      'servicenow':    'ServiceNow',
+      'support':       'Support',
+      'as-is':         'As-is',
+      'wcr':           'WCR',
+      'customer-voice':     'Customer Influence',
+      'customer-interview': 'Customer Interview',
+      'analytics':     'Analytics',
+      'interview':     'Interview',
+      'survey':        'Survey',
+      'observation':   'Observation',
+      'roadmap':       'Roadmap'
+    };
+    const typeLabel = TYPE_DISPLAY[typeNorm] || e.type || 'Evidence';
+    const src = e.url
+      ? `<a href="${e.url}" target="_blank">${e.source || e.url}</a>`
+      : (e.source || '');
+    let rawText = e.textEN || e.text || e.desc || '';
+    let displayText = rawText;
+    let metaPrefix = '';
+    const wcrMatch = rawText.match(/^(WCR\d+.*[）)])\s*[:：]\s*([\s\S]*)/);
+    if (wcrMatch) { metaPrefix = wcrMatch[1]; displayText = wcrMatch[2]; }
+    const srcLine = [metaPrefix, src].filter(Boolean).join(' · ');
+    return `<div class="dp-ev-item">
+      <span class="dp-ev-type ${typeClass}">${typeLabel}</span>
+      <div class="dp-ev-text">${displayText}</div>
+      ${srcLine ? `<div class="dp-ev-source">${srcLine}</div>` : ''}
+    </div>`;
+  }).join('')}</div>`;
+}
+
+function openPanel(type, stageId, tpId, idx) {
+  dpState.type = type; dpState.stageId = stageId; dpState.tpId = tpId; dpState.idx = idx;
+  renderPanelContent();
+  document.getElementById('dpWrap').classList.add('dp-open');
+  clearActiveCards();
+  markActiveCard(type, stageId, tpId, idx);
+  setTimeout(syncRowHeights, 250);
+}
+
+function closePanel() {
+  document.getElementById('dpWrap').classList.remove('dp-open');
+  clearActiveCards();
+  clearOppSpotlight();
+  dpState.type = null;
+  setTimeout(syncRowHeights, 250);
+}
+
+function getCardEl(type, stageId, tpId, idx) {
+  if (type === 'action') return document.querySelector(`[data-action="${stageId}__${idx}"]`);
+  if (type === 'stage') return document.querySelector(`.stage-col[data-stage="${stageId}"] .stage-header`);
+  if (type === 'tp')    return document.querySelector(`.tp-card[data-tp="${tpId}"]`);
+  if (type === 'pain')  return document.querySelector(`.pain-card[data-pain="${tpId}__${idx}"]`);
+  if (type === 'opp')   return document.querySelector(`.opp-card[data-opp="${tpId}__${idx}"]`);
+  return null;
+}
+
+function clearActiveCards() {
+  document.querySelectorAll('.dp-active').forEach(el => el.classList.remove('dp-active'));
+}
+
+function markActiveCard(type, stageId, tpId, idx) {
+  const el = getCardEl(type, stageId, tpId, idx);
+  if (el) el.classList.add('dp-active');
+}
+
+function renderPanelContent() {
+  const stages = DATA.industries[0].stages;
+  const { type, stageId, tpId, idx } = dpState;
+
+  let crumb = '', title = '', subtitle = '', bodyHTML = '';
+
+  const stage = stages.find(s => s.id === stageId);
+  const stageName = stage ? dpT(`sn.${stageId}`, stage.name) : '';
+
+  if (type === 'stage' && stage) {
+    crumb = 'Stage';
+    title = stageName;
+    subtitle = dpT(`ss.${stageId}`, stage.summary);
+    const allPains = stage.touchpoints.flatMap(tp =>
+      tp.painPoints.map((pp, i) => ({ pp, tp, i })));
+    const painItems = allPains.map(({ pp, tp, i }) => {
+      const t2 = dpT(`pt.${tp.id}__${i}`, pp.title);
+      const d2 = dpT(`pd.${tp.id}__${i}`, pp.description);
+      return `<div class="dp-pain-item sev-${pp.severity}">
+        <div class="dp-pain-title">${t2}</div>
+        <div class="dp-pain-desc">${d2}</div>
+      </div>`;
+    }).join('');
+    bodyHTML = `<div>
+      <div class="dp-section-title">Pain Points (${allPains.length})</div>
+      ${painItems || `<p class="dp-ev-empty">—</p>`}
+    </div>`;
+  }
+
+  else if (type === 'tp') {
+    let tp = null;
+    for (const s of stages) { tp = s.touchpoints.find(t => t.id === tpId); if (tp) break; }
+    if (!tp) return;
+    crumb = `${stageName}`;
+    title = dpT(`tpn.${tpId}`, tp.name);
+    subtitle = dpT(`tg.${tpId}`, tp.userGoal);
+
+    const appsHtml = (tp.apps || []).length
+      ? `<div style="margin-bottom:16px;">
+          <div class="dp-section-title">Fiori Apps (${tp.apps.length})</div>
+          <div class="tp-apps" style="margin-top:6px;">${tp.apps.map(a =>
+            `<span class="tp-app-chip">⬡ ${a.name}<span class="app-id"> · ${a.id}</span></span>`
+          ).join('')}</div>
+        </div>`
+      : '';
+
+    const painItems = tp.painPoints.map((pp, i) => {
+      const t2 = dpT(`pt.${tpId}__${i}`, pp.title);
+      const d2 = dpT(`pd.${tpId}__${i}`, pp.description);
+      return `<div class="dp-pain-item sev-${pp.severity}">
+        <div class="dp-pain-title">${t2}</div>
+        <div class="dp-pain-desc">${d2}</div>
+      </div>`;
+    }).join('');
+
+    const oppItems = (tp.opportunities || []).map((opp, i) => {
+      const oppText = dpT(`ot.${tpId}__${i}`, opp.text);
+      return `<div class="dp-opp-item">${oppText}</div>`;
+    }).join('');
+
+    const painBlock = tp.painPoints.length
+      ? `<div style="margin-bottom:16px;">
+          <div class="dp-section-title">Pain Points (${tp.painPoints.length})</div>
+          <div class="dp-pain-list">${painItems}</div>
+        </div>`
+      : '';
+    const oppBlock = (tp.opportunities||[]).length
+      ? `<div>
+          <div class="dp-section-title">AI Opportunities (${tp.opportunities.length})</div>
+          <div class="dp-opp-list">${oppItems}</div>
+        </div>`
+      : '';
+    bodyHTML = appsHtml + painBlock + oppBlock || `<p class="dp-ev-empty">—</p>`;
+  }
+
+  else if (type === 'apps') {
+    let tp = null;
+    for (const s of stages) { tp = s.touchpoints.find(t => t.id === tpId); if (tp) break; }
+    if (!tp) return;
+    crumb = stageName;
+    title = dpT(`tpn.${tpId}`, tp.name);
+    subtitle = dpT(`tg.${tpId}`, tp.userGoal);
+    bodyHTML = (tp.apps || []).length
+      ? `<div class="tp-apps" style="margin-top:4px;">${tp.apps.map(a =>
+          `<span class="tp-app-chip">⬡ ${a.name}<span class="app-id"> · ${a.id}</span></span>`
+        ).join('')}</div>`
+      : `<p class="dp-ev-empty">—</p>`;
+  }
+
+  else if (type === 'action' && stage) {
+    const action = stage.actions[idx];
+    if (!action) return;
+    const catLabel = I18N_EN[`cat.${action.cat}`] || action.cat;
+    crumb = stageName;
+    title = dpT(`at.${stageId}__${idx}`, action.text);
+    subtitle = catLabel + ' · ' + roleLabel(action.role);
+
+    const tpBlocks = stage.touchpoints.map(tp => {
+      const tpName = dpT(`tpn.${tp.id}`, tp.name);
+      const tpGoal = dpT(`tg.${tp.id}`, tp.userGoal);
+      const painHtml = tp.painPoints.map((pp, i) => {
+        const t2 = dpT(`pt.${tp.id}__${i}`, pp.title);
+        const d2 = dpT(`pd.${tp.id}__${i}`, pp.description);
+        return `<div class="dp-pain-item sev-${pp.severity}">
+          <div class="dp-pain-title">${t2}</div>
+          <div class="dp-pain-desc">${d2}</div>
+        </div>`;
+      }).join('');
+      const oppHtml = (tp.opportunities || []).map((opp, i) => {
+        const oppText = dpT(`ot.${tp.id}__${i}`, opp.text);
+        return `<div class="dp-opp-item">${oppText}</div>`;
+      }).join('');
+      return `<div class="dp-tp-block">
+        <div class="dp-tp-name">${tpName}</div>
+        <div class="dp-tp-goal">${tpGoal}</div>
+        ${tp.painPoints.length ? `
+          <div class="dp-section-title">Pain Points (${tp.painPoints.length})</div>
+          <div class="dp-pain-list">${painHtml}</div>` : ''}
+        ${(tp.opportunities||[]).length ? `
+          <div class="dp-section-title" style="margin-top:12px;">AI Opportunities (${tp.opportunities.length})</div>
+          <div class="dp-opp-list">${oppHtml}</div>` : ''}
+      </div>`;
+    }).join('');
+    bodyHTML = tpBlocks || `<p class="dp-ev-empty">—</p>`;
+  }
+
+  else if (type === 'pain') {
+    let pp = null, tp = null;
+    for (const s of stages) {
+      tp = s.touchpoints.find(t => t.id === tpId);
+      if (tp) { pp = tp.painPoints[idx]; break; }
+    }
+    if (!pp) return;
+    crumb = `${stageName} · ${dpT(`tpn.${tpId}`, tp.name)}`;
+    title = dpT(`pt.${tpId}__${idx}`, pp.title);
+    const fullDesc = dpT(`pd.${tpId}__${idx}`, pp.description);
+    const dpPersonaBadge = pp.persona
+      ? `<span class="persona-badge pb-${pp.persona.toLowerCase()}" style="margin-bottom:10px;display:inline-block;">${PERSONA_LABEL[pp.persona.toLowerCase()] || pp.persona}</span>`
+      : '';
+    const dpCatTag = '';
+    bodyHTML = `
+      ${dpPersonaBadge ? `<div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-bottom:10px;">${dpPersonaBadge}</div>` : ''}
+      <div style="margin-bottom:16px;">
+        <div class="dp-section-title">Description</div>
+        <div class="dp-full-desc">${fullDesc}</div>
+      </div>
+      <div style="margin-bottom:16px;">
+        <div class="dp-section-title">Evidence</div>
+        ${dpEvHTML(pp.evidence)}
+      </div>`;
+  }
+
+  else if (type === 'opp') {
+    let opp = null, tp = null;
+    for (const s of stages) {
+      tp = s.touchpoints.find(t => t.id === tpId);
+      if (tp) { opp = (tp.opportunities || [])[idx]; break; }
+    }
+    if (!opp) return;
+    crumb = `${stageName} · ${dpT(`tpn.${tpId}`, tp.name)}`;
+    title = dpT(`ot.${tpId}__${idx}`, opp.text);
+    if (opp.agentInfo && opp.agentInfo.label) subtitle = `${opp.agentInfo.label}`;
+    const oppAppsHtml = (opp.pitched !== false && (tp.apps || []).length)
+      ? `<div style="margin-bottom:16px;">
+          <div class="dp-section-title">Fiori Apps (${tp.apps.length})</div>
+          <div class="tp-apps" style="margin-top:6px;">${tp.apps.map(a =>
+            `<span class="tp-app-chip">⬡ ${a.name}<span class="app-id"> · ${a.id}</span></span>`
+          ).join('')}</div>
+        </div>`
+      : '';
+    const oppDesc = opp.description
+      ? dpT(`od.${tpId}__${idx}`, opp.description)
+      : '';
+    const descBlock = oppDesc
+      ? `<div style="margin-bottom:16px;">
+          <div class="dp-section-title">IDEATION</div>
+          <div class="dp-full-desc">${oppDesc}</div>
+        </div>`
+      : '';
+    const caps = (opp.agentInfo && opp.agentInfo.capabilities || []).map((c, ci) => {
+      const ct = dpT(`oc.${tpId}__${idx}__${ci}`, c);
+      return `<li class="dp-cap">${ct}</li>`;
+    }).join('');
+    const capsBlock = caps
+      ? `<div>
+          <div class="dp-section-title">Capabilities</div>
+          <ul class="dp-caps">${caps}</ul>
+        </div>`
+      : '';
+    const notesBlock = (opp.inTheRoom && opp.teamNote)
+      ? `<div class="dp-notes-section">
+          <div class="dp-section-title">Team Notes</div>
+          <div class="dp-full-desc" style="white-space:pre-wrap;">${opp.teamNote}</div>
+        </div>`
+      : '';
+    bodyHTML = oppAppsHtml + descBlock + capsBlock + notesBlock || `<p class="dp-ev-empty">—</p>`;
+  }
+
+  // Update DOM
+  document.getElementById('dpCrumb').textContent = crumb;
+  document.getElementById('dpTitle').textContent = title;
+  const sub = document.getElementById('dpSubtitle');
+  sub.textContent = subtitle;
+  sub.style.display = subtitle ? '' : 'none';
+  document.getElementById('dpBody').innerHTML = bodyHTML;
+}
+
+// ── Wire up panel buttons ──
+document.getElementById('dpClose').addEventListener('click', closePanel);
+
+// ESC to close
+document.addEventListener('keydown', e => {
+  if (!document.getElementById('dpWrap').classList.contains('dp-open')) return;
+  if (e.key === 'Escape') { closePanel(); return; }
+});
+
+// ── Opp → Pain spotlight ──
+let activeOppKey = null;
+
+function clearOppSpotlight() {
+  activeOppKey = null;
+  document.querySelectorAll('.opp-card.opp-active').forEach(el => el.classList.remove('opp-active'));
+  document.querySelectorAll('.pain-card.spotlight, .pain-card.opp-dimmed').forEach(el => {
+    el.classList.remove('spotlight', 'opp-dimmed');
+  });
+  document.querySelectorAll('.pain-group-header.opp-dimmed').forEach(el => {
+    el.classList.remove('opp-dimmed');
+  });
+}
+
+function applyOppSpotlight(oppCard, tpId, oppIdx) {
+  const key = `${tpId}__${oppIdx}`;
+  if (activeOppKey === key) { clearOppSpotlight(); return; }
+  clearOppSpotlight();
+
+  let opp = null, foundTp = null;
+  outer: for (const ind of DATA.industries) {
+    for (const stage of ind.stages) {
+      for (const tp of stage.touchpoints) {
+        if (tp.id === tpId) { opp = tp.opportunities[oppIdx] || null; foundTp = tp; break outer; }
+      }
+    }
+  }
+  let relatedPains = opp && opp.relatedPains ? opp.relatedPains :
+                      opp && opp.linkedPainIdx !== undefined ? [opp.linkedPainIdx] : [];
+  // Fall back to all pain indices in the same touchpoint
+  if (!relatedPains.length && foundTp && foundTp.painPoints.length) {
+    relatedPains = foundTp.painPoints.map((_, i) => i);
+  }
+  if (!relatedPains.length) return;
+
+  activeOppKey = key;
+  oppCard.classList.add('opp-active');
+
+  document.querySelectorAll('.pain-card:not(.view-hidden)').forEach(el => {
+    const painKey = el.dataset.pain;
+    if (!painKey) return;
+    const parts = painKey.split('__');
+    const painTpId = parts.slice(0, -1).join('__');
+    const painIdx = parseInt(parts[parts.length - 1]);
+    if (painTpId === tpId && relatedPains.includes(painIdx)) {
+      el.classList.add('spotlight');
+    } else {
+      el.classList.add('opp-dimmed');
+    }
+  });
+
+  // Dim group headers whose group contains no spotlight card
+  document.querySelectorAll('.pain-group').forEach(group => {
+    const hasSpotlight = group.querySelector('.pain-card.spotlight');
+    if (!hasSpotlight) {
+      const header = group.querySelector('.pain-group-header');
+      if (header) header.classList.add('opp-dimmed');
+    }
+  });
+}
+
+// ── Card click delegation ──
+document.getElementById('journey-matrix').addEventListener('click', e => {
+  // Action chip / branch item — only those with tpId open the TP panel
+  const actionEl = e.target.closest('[data-action]');
+  if (actionEl && (actionEl.classList.contains('action-chip') || actionEl.classList.contains('action-branch-item'))) {
+    const key = actionEl.dataset.action;
+    const parts = key.split('__');
+    const idx = parseInt(parts[parts.length - 1]);
+    const stageId = parts.slice(0, -1).join('__');
+    const _stage = DATA.industries[0].stages.find(s => s.id === stageId);
+    const _action = _stage && _stage.actions[idx];
+    if (_action && _action.tpId) {
+      openPanel('apps', stageId, _action.tpId, 0);
+    }
+    return;
+  }
+  // TP card
+  const tpCard = e.target.closest('.tp-card');
+  if (tpCard) {
+    const col = tpCard.closest('.stage-col');
+    const tpId = tpCard.dataset.tp;
+    if (col && tpId) { openPanel('tp', col.dataset.stage, tpId, 0); return; }
+  }
+  // Pain card
+  const painCard = e.target.closest('.pain-card');
+  if (painCard) {
+    const col = painCard.closest('.stage-col');
+    const key = painCard.dataset.pain;  // "tpId__idx"
+    if (col && key) {
+      const parts = key.split('__');
+      openPanel('pain', col.dataset.stage, parts.slice(0, -1).join('__'), parseInt(parts[parts.length - 1]));
+      return;
+    }
+  }
+  // Opp card
+  const oppCard = e.target.closest('.opp-card');
+  if (oppCard) {
+    const key = oppCard.dataset.opp;
+    if (key) {
+      const parts = key.split('__');
+      const tpId = parts.slice(0, -1).join('__');
+      const oppIdx = parseInt(parts[parts.length - 1]);
+      applyOppSpotlight(oppCard, tpId, oppIdx);
+      if (oppCard.classList.contains('not-pitched') || oppCard.classList.contains('in-the-room')) {
+        const stageId = tpId.replace(/-tp\d+$/, '');
+        openPanel('opp', stageId, tpId, oppIdx);
+      }
+    }
+    return;
+  }
+// ── Click outside any card — clear spotlight
+  clearOppSpotlight();
+});
+
+
+</script>
+</body>
+</html>
